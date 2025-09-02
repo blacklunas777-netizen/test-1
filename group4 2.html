@@ -1,0 +1,929 @@
+{% extends "base.html" %}
+
+{% block title %}Range & Breakout - Crypto Trading Signals{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Enhanced Page Header -->
+    <div class="card bg-gradient border-0 mb-4" style="background: linear-gradient(135deg, rgba(25, 135, 84, 0.1) 0%, rgba(25, 135, 84, 0.05) 100%);">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-success bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-chart-area text-success fa-2x"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 mb-1 fw-bold">Range & Breakout</h1>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-circle text-success me-1" style="font-size: 8px;"></i>
+                                Support/Resistance and breakout detection
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card bg-dark border-secondary">
+                        <div class="card-body p-3">
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-dark border-secondary">
+                                            <i class="fas fa-coins text-warning"></i>
+                                        </span>
+                                        <select class="form-select bg-dark border-secondary" id="coinSearch">
+                                            <option value="bitcoin">Bitcoin</option>
+                                            <option value="ethereum">Ethereum</option>
+                                            <option value="tether">Tether</option>
+                                            <option value="ripple">XRP</option>
+                                            <option value="binancecoin">BNB</option>
+                                            <option value="solana">Solana</option>
+                                            <option value="usd-coin">USD Coin</option>
+                                            <option value="dogecoin">Dogecoin</option>
+                                            <option value="tron">TRON</option>
+                                            <option value="cardano">Cardano</option>
+                                            <option value="chainlink" selected>Chainlink</option>
+                                            <option value="hyperliquid">Hyperliquid</option>
+                                            <option value="ethena-usde">Ethena USDe</option>
+                                            <option value="sui">Sui</option>
+                                            <option value="stellar">Stellar</option>
+                                            <option value="bitcoin-cash">Bitcoin Cash</option>
+                                            <option value="crypto-com-chain">Cronos</option>
+                                            <option value="avalanche-2">Avalanche</option>
+                                            <option value="hedera-hashgraph">Hedera</option>
+                                            <option value="leo-token">UNUS SED LEO</option>
+                                            <option value="litecoin">Litecoin</option>
+                                            <option value="the-open-network">Toncoin</option>
+                                            <option value="shiba-inu">Shiba Inu</option>
+                                            <option value="uniswap">Uniswap</option>
+                                            <option value="polkadot">Polkadot</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-dark border-secondary">
+                                            <i class="fas fa-calendar-alt text-info"></i>
+                                        </span>
+                                        <select class="form-select bg-dark border-secondary" id="timeframeSelect">
+                                            <option value="7">7 days</option>
+                                            <option value="9">9 days (EMA Fast)</option>
+                                            <option value="10">10 days</option>
+                                            <option value="14">14 days (RSI/ATR)</option>
+                                            <option value="20">20 days (Bollinger)</option>
+                                            <option value="21">21 days (EMA Slow)</option>
+                                            <option value="26">26 days (MACD Slow)</option>
+                                            <option value="30" selected>30 days</option>
+                                            <option value="50">50 days (Medium MA)</option>
+                                            <option value="60">60 days</option>
+                                            <option value="90">90 days</option>
+                                            <option value="120">120 days</option>
+                                            <option value="200">200 days (Long MA)</option>
+                                            <option value="365">365 days</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Range Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Support Level</h6>
+                            <h4 class="mb-0" id="supportLevel">$--</h4>
+                            <small class="text-muted" id="supportStrength">Strength: --</small>
+                        </div>
+                        <i class="fas fa-arrow-down fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Resistance Level</h6>
+                            <h4 class="mb-0" id="resistanceLevel">$--</h4>
+                            <small class="text-muted" id="resistanceStrength">Strength: --</small>
+                        </div>
+                        <i class="fas fa-arrow-up fa-2x text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Range Status</h6>
+                            <h4 class="mb-0" id="rangeStatus">--</h4>
+                            <small class="text-muted" id="rangeSize">Size: --</small>
+                        </div>
+                        <i class="fas fa-arrows-alt-h fa-2x text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Breakout Risk</h6>
+                            <h4 class="mb-0" id="breakoutRisk">--%</h4>
+                            <small class="text-muted" id="breakoutDirection">Direction: --</small>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Range Chart -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-chart-line me-2"></i>Support & Resistance Analysis
+                        </h5>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-secondary active" data-view="levels">S/R Levels</button>
+                            <button class="btn btn-outline-secondary" data-view="breakout">Breakout Zones</button>
+                            <button class="btn btn-outline-secondary" data-view="volume">Volume Profile</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="rangeChart" height="400"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Dashboard -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-search-dollar me-2"></i>Range Analysis
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="rangeAnalysis">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                            <p>Select a cryptocurrency to view range analysis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Indicator Info
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion accordion-flush" id="indicatorAccordion">
+                        <div class="accordion-item bg-dark border-secondary">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#supportResistanceInfo">
+                                    Support & Resistance
+                                </button>
+                            </h2>
+                            <div id="supportResistanceInfo" class="accordion-collapse collapse" data-bs-parent="#indicatorAccordion">
+                                <div class="accordion-body">
+                                    <p class="small text-muted">
+                                        Support and resistance levels are price points where buying or selling pressure is strong. 
+                                        Support levels act as price floors, while resistance levels act as price ceilings. 
+                                        Breakouts above resistance or below support can signal trend changes.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item bg-dark border-secondary">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#rangeAnalysisInfo">
+                                    Range Analysis
+                                </button>
+                            </h2>
+                            <div id="rangeAnalysisInfo" class="accordion-collapse collapse" data-bs-parent="#indicatorAccordion">
+                                <div class="accordion-body">
+                                    <p class="small text-muted">
+                                        Range analysis identifies price boundaries where assets trade within defined limits. 
+                                        Trading ranges suggest consolidation periods before potential breakouts. 
+                                        Range-bound markets favor buying at support and selling at resistance.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Range Statistics & Signals -->
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-signal me-2"></i>Range Signals
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="rangeSignals">
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-signal fa-2x mb-2 opacity-25"></i>
+                            <p>No range signals available</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Range Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-sm">
+                            <tbody id="rangeStatistics">
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-3">
+                                        <i class="fas fa-chart-bar fa-2x mb-2 opacity-25"></i><br>
+                                        No statistics available
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let rangeChart = null;
+let currentView = 'levels';
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadRangeData('chainlink'); // Default to Chainlink
+    
+    // Initialize dropdown event listener
+    const coinSelect = document.getElementById('coinSearch');
+    if (coinSelect) {
+        coinSelect.addEventListener('change', function() {
+            loadRangeData();
+        });
+    }
+    
+    // Initialize update button
+    const updateBtn = document.getElementById('updateBtn');
+    if (updateBtn) {
+        updateBtn.addEventListener('click', function() {
+            loadRangeData();
+        });
+    }
+    
+    // View selector
+    document.querySelectorAll('[data-view]').forEach(button => {
+        button.addEventListener('click', function() {
+            document.querySelectorAll('[data-view]').forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            currentView = this.dataset.view;
+            updateChartView();
+        });
+    });
+});
+
+function loadSupportedCoins() {
+    fetch('/api/coins')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success !== false) {
+                const select = document.getElementById('coinSearch');
+                select.innerHTML = '<option value="">Select Cryptocurrency...</option>';
+                
+                data.forEach(coin => {
+                    const option = document.createElement('option');
+                    option.value = coin.id;
+                    option.textContent = `${coin.name} (${coin.symbol})`;
+                    select.appendChild(option);
+                });
+                
+                select.value = 'chainlink';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading coins:', error);
+            showErrorMessage('Failed to load supported cryptocurrencies');
+        });
+}
+
+function loadRangeData(coinId) {
+    if (!coinId) {
+        const coinSearchEl = document.getElementById('coinSearch');
+        coinId = coinSearchEl ? coinSearchEl.value : null;
+    }
+    
+    if (!coinId) {
+        showWarningMessage('Please select a cryptocurrency');
+        return;
+    }
+    
+    const days = document.getElementById('timeframeSelect').value;
+    
+    showLoadingModal();
+    
+    fetch(`/api/data?coin_id=${coinId}&days=${days}&group=group4`)
+        .then(response => response.json())
+        .then(data => {
+            hideLoadingModal();
+            
+            if (data.success === false) {
+                throw new Error(data.error?.message || 'Failed to load data');
+            }
+            
+            updateRangeMetrics(data);
+            updateRangeChart(data);
+            updateRangeAnalysis(data);
+            updateKeyLevels(data);
+            updateRangeSignals(data);
+            updateRangeStatistics(data);
+            
+            showSuccessMessage('Range data updated successfully');
+        })
+        .catch(error => {
+            hideLoadingModal();
+            console.error('Error loading range data:', error);
+            showErrorMessage('Failed to load range data: ' + error.message);
+        });
+}
+
+function updateRangeMetrics(data) {
+    const historicalData = data.historical_data || [];
+    const signals = data.trading_signals || [];
+    
+    if (historicalData.length === 0) {
+        return;
+    }
+    
+    try {
+        // Calculate support and resistance levels
+        const levels = calculateSupportResistance(historicalData);
+        const currentPrice = historicalData[historicalData.length - 1].close;
+        
+        // Update support level
+        if (levels.support) {
+            const supportLevelEl = document.getElementById('supportLevel');
+            const supportStrengthEl = document.getElementById('supportStrength');
+            
+            if (supportLevelEl) supportLevelEl.textContent = `$${levels.support.price.toFixed(2)}`;
+            if (supportStrengthEl) supportStrengthEl.textContent = `Strength: ${levels.support.strength}`;
+        }
+        
+        // Update resistance level
+        if (levels.resistance) {
+            const resistanceLevelEl = document.getElementById('resistanceLevel');
+            const resistanceStrengthEl = document.getElementById('resistanceStrength');
+            
+            if (resistanceLevelEl) resistanceLevelEl.textContent = `$${levels.resistance.price.toFixed(2)}`;
+            if (resistanceStrengthEl) resistanceStrengthEl.textContent = `Strength: ${levels.resistance.strength}`;
+        }
+        
+        // Update range status
+        const rangeStatus = calculateRangeStatus(historicalData, levels);
+        updateRangeStatus(rangeStatus);
+        
+        // Update breakout risk
+        const breakoutRisk = calculateBreakoutRisk(historicalData, levels);
+        updateBreakoutRisk(breakoutRisk);
+        
+    } catch (error) {
+        console.error('Error updating range metrics:', error);
+    }
+}
+
+function calculateSupportResistance(historicalData) {
+    const prices = historicalData.map(d => d.close);
+    const highs = historicalData.map(d => d.high);
+    const lows = historicalData.map(d => d.low);
+    
+    // Simple pivot point calculation
+    const pivotPoints = [];
+    
+    for (let i = 2; i < prices.length - 2; i++) {
+        // More flexible pivot detection - allow some tolerance
+        const tolerance = 0.001; // 0.1% tolerance for crypto volatility
+        
+        // Check for local high (resistance) - more flexible
+        if (highs[i] >= highs[i-1] * (1 - tolerance) && highs[i] >= highs[i+1] * (1 - tolerance) && 
+            highs[i] >= highs[i-2] * (1 - tolerance) && highs[i] >= highs[i+2] * (1 - tolerance)) {
+            pivotPoints.push({ price: highs[i], type: 'resistance', index: i });
+        }
+        
+        // Check for local low (support) - more flexible  
+        if (lows[i] <= lows[i-1] * (1 + tolerance) && lows[i] <= lows[i+1] * (1 + tolerance) && 
+            lows[i] <= lows[i-2] * (1 + tolerance) && lows[i] <= lows[i+2] * (1 + tolerance)) {
+            pivotPoints.push({ price: lows[i], type: 'support', index: i });
+        }
+    }
+    
+    // If no pivot points found, use fallback method with rolling min/max approach
+    if (pivotPoints.length === 0) {
+        const lookback = Math.min(20, Math.floor(prices.length / 2)); // Adaptive period
+        
+        // Calculate rolling support (minimum of lows)
+        for (let i = lookback; i < lows.length; i++) {
+            const windowLows = lows.slice(i - lookback, i);
+            const minLow = Math.min(...windowLows);
+            const minIndex = windowLows.indexOf(minLow) + (i - lookback);
+            
+            if (Math.abs(lows[minIndex] - minLow) < 0.01) { // Exact match
+                pivotPoints.push({ price: minLow, type: 'support', index: minIndex });
+            }
+        }
+        
+        // Calculate rolling resistance (maximum of highs)
+        for (let i = lookback; i < highs.length; i++) {
+            const windowHighs = highs.slice(i - lookback, i);
+            const maxHigh = Math.max(...windowHighs);
+            const maxIndex = windowHighs.indexOf(maxHigh) + (i - lookback);
+            
+            if (Math.abs(highs[maxIndex] - maxHigh) < 0.01) { // Exact match
+                pivotPoints.push({ price: maxHigh, type: 'resistance', index: maxIndex });
+            }
+        }
+    }
+    
+    // Find strongest levels - fix sorting logic
+    const supportLevels = pivotPoints.filter(p => p.type === 'support').sort((a, b) => a.price - b.price); // Lowest support first
+    const resistanceLevels = pivotPoints.filter(p => p.type === 'resistance').sort((a, b) => b.price - a.price); // Highest resistance first
+    
+    // Calculate strength based on how recent and significant the level is
+    const calculateStrength = (level, allLevels) => {
+        const recentWeight = (allLevels.length - level.index) / allLevels.length; // More recent = stronger
+        const priceSignificance = Math.abs(level.price - prices[prices.length - 1]) / prices[prices.length - 1];
+        
+        if (recentWeight > 0.7 && priceSignificance < 0.05) return 'Very Strong';
+        if (recentWeight > 0.5) return 'Strong';
+        if (recentWeight > 0.3) return 'Moderate';
+        return 'Weak';
+    };
+    
+    return {
+        support: supportLevels.length > 0 ? {
+            price: supportLevels[supportLevels.length - 1].price, // Use most recent strong support
+            strength: calculateStrength(supportLevels[supportLevels.length - 1], supportLevels)
+        } : null,
+        resistance: resistanceLevels.length > 0 ? {
+            price: resistanceLevels[0].price, // Use highest resistance
+            strength: calculateStrength(resistanceLevels[0], resistanceLevels)
+        } : null
+    };
+}
+
+function calculateRangeStatus(historicalData, levels) {
+    const currentPrice = historicalData[historicalData.length - 1].close;
+    
+    if (!levels.support || !levels.resistance) {
+        return { status: 'UNDEFINED', size: 0, sizePercent: 0 };
+    }
+    
+    const rangeSize = levels.resistance.price - levels.support.price;
+    const rangeSizePercent = (rangeSize / levels.support.price) * 100;
+    
+    let status;
+    if (currentPrice <= levels.support.price * 1.02) {
+        status = 'NEAR_SUPPORT';
+    } else if (currentPrice >= levels.resistance.price * 0.98) {
+        status = 'NEAR_RESISTANCE';
+    } else {
+        status = 'RANGE_BOUND';
+    }
+    
+    return {
+        status,
+        size: rangeSize,
+        sizePercent: rangeSizePercent
+    };
+}
+
+function updateRangeStatus(rangeStatus) {
+    const statusColors = {
+        'NEAR_SUPPORT': 'text-success',
+        'NEAR_RESISTANCE': 'text-danger',
+        'RANGE_BOUND': 'text-info',
+        'UNDEFINED': 'text-muted'
+    };
+    
+    const statusLabels = {
+        'NEAR_SUPPORT': 'NEAR SUPPORT',
+        'NEAR_RESISTANCE': 'NEAR RESISTANCE',
+        'RANGE_BOUND': 'RANGE BOUND',
+        'UNDEFINED': 'UNDEFINED'
+    };
+    
+    const rangeStatusEl = document.getElementById('rangeStatus');
+    const rangeSizeEl = document.getElementById('rangeSize');
+    
+    if (rangeStatusEl) {
+        rangeStatusEl.textContent = statusLabels[rangeStatus.status] || '--';
+        rangeStatusEl.className = `mb-0 ${statusColors[rangeStatus.status] || 'text-muted'}`;
+    }
+    
+    if (rangeSizeEl) {
+        if (rangeStatus.size > 0) {
+            rangeSizeEl.textContent = `Size: ${rangeStatus.sizePercent.toFixed(1)}%`;
+        } else {
+            rangeSizeEl.textContent = 'Size: --';
+        }
+    }
+}
+
+function calculateBreakoutRisk(historicalData, levels) {
+    if (historicalData.length < 10 || !levels.support || !levels.resistance) {
+        return { risk: 0, direction: 'NEUTRAL' };
+    }
+    
+    const currentPrice = historicalData[historicalData.length - 1].close;
+    const recentPrices = historicalData.slice(-10).map(d => d.close);
+    
+    // Calculate directional distances (no Math.abs to preserve direction)
+    const distanceToResistance = (levels.resistance.price - currentPrice) / levels.resistance.price;
+    const distanceToSupport = (currentPrice - levels.support.price) / levels.support.price;
+    
+    // Calculate momentum from recent price action
+    const priceChange = (currentPrice - recentPrices[0]) / recentPrices[0];
+    const momentum = Math.min(Math.abs(priceChange * 100), 30); // Cap momentum influence at 30%
+    
+    let direction, risk;
+    
+    // Determine direction based on which level is closer and momentum
+    if (distanceToResistance < distanceToSupport) {
+        direction = 'UPWARD';
+        // Risk increases as price gets closer to resistance (distance approaches 0)
+        const baseRisk = Math.max(0, (1 - distanceToResistance * 4)) * 100; // Reduced from 10 to 4
+        risk = Math.min(100, baseRisk + (priceChange > 0 ? momentum : -momentum/2));
+    } else {
+        direction = 'DOWNWARD';
+        // Risk increases as price gets closer to support (distance approaches 0)
+        const baseRisk = Math.max(0, (1 - distanceToSupport * 4)) * 100; // Reduced from 10 to 4
+        risk = Math.min(100, baseRisk + (priceChange < 0 ? momentum : -momentum/2));
+    }
+    
+    // Ensure risk stays within reasonable bounds
+    risk = Math.max(0, Math.min(100, risk));
+    
+    return { risk: risk, direction };
+}
+
+function updateBreakoutRisk(breakoutRisk) {
+    const breakoutRiskEl = document.getElementById('breakoutRisk');
+    const breakoutDirectionEl = document.getElementById('breakoutDirection');
+    
+    if (breakoutRiskEl) {
+        breakoutRiskEl.textContent = `${breakoutRisk.risk.toFixed(0)}%`;
+        
+        const riskColor = breakoutRisk.risk > 70 ? 'text-danger' :
+                         breakoutRisk.risk > 40 ? 'text-warning' : 'text-success';
+        
+        breakoutRiskEl.className = `mb-0 ${riskColor}`;
+    }
+    
+    if (breakoutDirectionEl) {
+        const directionColor = breakoutRisk.direction === 'UPWARD' ? 'text-success' :
+                              breakoutRisk.direction === 'DOWNWARD' ? 'text-danger' : 'text-secondary';
+        
+        breakoutDirectionEl.innerHTML = 
+            `Direction: <span class="${directionColor}">${breakoutRisk.direction}</span>`;
+    }
+}
+
+function updateRangeChart(data) {
+    const chartElement = document.getElementById('rangeChart');
+    
+    if (!chartElement) {
+        console.warn('rangeChart element not found');
+        return;
+    }
+    
+    try {
+        const ctx = chartElement.getContext('2d');
+        
+        if (rangeChart) {
+            rangeChart.destroy();
+        }
+        
+        const historicalData = data.historical_data || [];
+        
+        if (historicalData.length === 0) {
+            return;
+        }
+        
+        rangeChart = createRangeChart(ctx, historicalData);
+    } catch (error) {
+        console.error('Error updating range chart:', error);
+    }
+}
+
+function updateChartView() {
+    if (rangeChart && rangeChart.data) {
+        const datasets = rangeChart.data.datasets;
+        
+        datasets.forEach(dataset => {
+            const label = dataset.label.toLowerCase();
+            
+            if (currentView === 'levels') {
+                dataset.hidden = !label.includes('price') && !label.includes('support') && !label.includes('resistance');
+            } else if (currentView === 'breakout') {
+                dataset.hidden = !label.includes('price') && !label.includes('breakout');
+            } else if (currentView === 'volume') {
+                dataset.hidden = !label.includes('volume');
+            }
+        });
+        
+        rangeChart.update();
+    }
+}
+
+function updateRangeAnalysis(data) {
+    const container = document.getElementById('rangeAnalysis');
+    const signals = data.trading_signals || [];
+    
+    // Check if container exists
+    if (!container) {
+        console.warn('rangeAnalysis container not found');
+        return;
+    }
+    
+    if (signals.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                <p>No range analysis available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Generate range analysis content
+    const rangeSignals = signals.filter(s => 
+        s.indicator === 'support_resistance' || 
+        s.indicator === 'breakout' || 
+        s.indicator === 'range_bound'
+    );
+    
+    if (rangeSignals.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                <p>No range-specific signals available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = rangeSignals.map(signal => {
+        const signalColors = {
+            'buy': 'success',
+            'sell': 'danger',
+            'hold': 'secondary'
+        };
+        
+        const color = signalColors[signal.signal_type] || 'secondary';
+        const strengthPercent = (signal.strength * 100).toFixed(0);
+        
+        return `
+            <div class="card bg-secondary border-0 mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="card-title text-${color}">
+                            ${signal.indicator.toUpperCase().replace('_', ' ')}
+                            <span class="badge bg-${color} ms-2">${signal.signal_type.toUpperCase()}</span>
+                        </h6>
+                        <div class="text-end">
+                            <div class="text-${color} fw-bold">${strengthPercent}%</div>
+                            <small class="text-muted">Strength</small>
+                        </div>
+                    </div>
+                    <p class="card-text">${signal.description}</p>
+                    <small class="text-muted">
+                        ${new Date(signal.timestamp).toLocaleString()}
+                    </small>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateKeyLevels(data) {
+    const historicalData = data.historical_data || [];
+    
+    if (historicalData.length === 0) {
+        // Update metric cards with placeholder values
+        const supportLevel = document.getElementById('supportLevel');
+        const supportStrength = document.getElementById('supportStrength');
+        const resistanceLevel = document.getElementById('resistanceLevel');
+        const resistanceStrength = document.getElementById('resistanceStrength');
+        
+        if (supportLevel) supportLevel.textContent = '$--';
+        if (supportStrength) supportStrength.textContent = 'Strength: --';
+        if (resistanceLevel) resistanceLevel.textContent = '$--';
+        if (resistanceStrength) resistanceStrength.textContent = 'Strength: --';
+        return;
+    }
+    
+    const levels = calculateSupportResistance(historicalData);
+    
+    // Update support level
+    const supportLevelEl = document.getElementById('supportLevel');
+    const supportStrengthEl = document.getElementById('supportStrength');
+    if (levels.support && supportLevelEl && supportStrengthEl) {
+        supportLevelEl.textContent = `$${levels.support.price.toFixed(2)}`;
+        supportStrengthEl.textContent = `Strength: ${levels.support.strength}`;
+    }
+    
+    // Update resistance level
+    const resistanceLevelEl = document.getElementById('resistanceLevel');
+    const resistanceStrengthEl = document.getElementById('resistanceStrength');
+    if (levels.resistance && resistanceLevelEl && resistanceStrengthEl) {
+        resistanceLevelEl.textContent = `$${levels.resistance.price.toFixed(2)}`;
+        resistanceStrengthEl.textContent = `Strength: ${levels.resistance.strength}`;
+    }
+    
+    // Update range status
+    const rangeStatusEl = document.getElementById('rangeStatus');
+    const rangeSizeEl = document.getElementById('rangeSize');
+    if (levels.support && levels.resistance && rangeStatusEl && rangeSizeEl) {
+        const rangeSize = ((levels.resistance.price - levels.support.price) / levels.support.price * 100);
+        rangeStatusEl.textContent = rangeSize > 5 ? 'Wide Range' : 'Narrow Range';
+        rangeSizeEl.textContent = `Size: ${rangeSize.toFixed(1)}%`;
+        
+        // Update breakout risk
+        const breakoutRiskEl = document.getElementById('breakoutRisk');
+        const breakoutDirectionEl = document.getElementById('breakoutDirection');
+        if (breakoutRiskEl && breakoutDirectionEl) {
+            const currentPrice = historicalData[historicalData.length - 1].close;
+            const midpoint = (levels.support.price + levels.resistance.price) / 2;
+            const riskPercent = Math.min(90, 100 - rangeSize * 10); // Higher risk for narrower ranges
+            
+            breakoutRiskEl.textContent = `${riskPercent.toFixed(0)}%`;
+            breakoutDirectionEl.textContent = `Direction: ${currentPrice > midpoint ? 'Upward' : 'Downward'}`;
+        }
+    }
+}
+
+function updateRangeSignals(data) {
+    const container = document.getElementById('rangeSignals');
+    const signals = data.trading_signals || [];
+    
+    // Check if container exists to prevent null reference errors
+    if (!container) {
+        console.warn('rangeSignals container not found');
+        return;
+    }
+    
+    if (signals.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-3">
+                <i class="fas fa-signal fa-2x mb-2 opacity-25"></i>
+                <p>No range signals available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = signals.map(signal => {
+        const signalColors = {
+            'buy': 'success',
+            'sell': 'danger',
+            'hold': 'secondary'
+        };
+        
+        const color = signalColors[signal.signal_type] || 'secondary';
+        const time = new Date(signal.timestamp).toLocaleTimeString();
+        
+        return `
+            <div class="d-flex align-items-center justify-content-between mb-3 p-2 bg-secondary rounded">
+                <div>
+                    <div class="fw-bold text-${color}">${signal.indicator.toUpperCase().replace('_', ' ')}</div>
+                    <small class="text-muted">${time}</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-${color}">${signal.signal_type.toUpperCase()}</span>
+                    <div class="small text-muted">${(signal.strength * 100).toFixed(0)}% strength</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateRangeStatistics(data) {
+    const tbody = document.getElementById('rangeStatistics');
+    const historicalData = data.historical_data || [];
+    
+    // Check if tbody exists
+    if (!tbody) {
+        console.warn('rangeStatistics tbody not found');
+        return;
+    }
+    
+    if (historicalData.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="2" class="text-center text-muted py-3">
+                    <i class="fas fa-chart-bar fa-2x mb-2 opacity-25"></i><br>
+                    No statistics available
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    const stats = calculateRangeStatistics(historicalData);
+    
+    tbody.innerHTML = Object.entries(stats).map(([key, value]) => `
+        <tr>
+            <td class="text-muted">${key}</td>
+            <td class="fw-bold">${value}</td>
+        </tr>
+    `).join('');
+}
+
+function calculateRangeStatistics(historicalData) {
+    const stats = {};
+    
+    if (historicalData.length === 0) {
+        return stats;
+    }
+    
+    const prices = historicalData.map(d => d.close);
+    const volumes = historicalData.map(d => d.volume || 0);
+    
+    const minPrice = Math.min(...prices);
+    const maxPrice = Math.max(...prices);
+    const currentPrice = prices[prices.length - 1];
+    const avgVolume = volumes.reduce((a, b) => a + b, 0) / volumes.length;
+    
+    stats['Price Range'] = `$${minPrice.toFixed(2)} - $${maxPrice.toFixed(2)}`;
+    stats['Range Size'] = `${(((maxPrice - minPrice) / minPrice) * 100).toFixed(2)}%`;
+    stats['Current Position'] = `${(((currentPrice - minPrice) / (maxPrice - minPrice)) * 100).toFixed(1)}%`;
+    stats['Avg Volume'] = formatLargeNumber(avgVolume);
+    stats['Days in Analysis'] = historicalData.length.toString();
+    
+    return stats;
+}
+
+// Add event listeners for automatic refresh
+document.addEventListener('DOMContentLoaded', function() {
+    const coinSearch = document.getElementById('coinSearch');
+    const timeframeSelect = document.getElementById('timeframeSelect');
+    
+    if (coinSearch) {
+        coinSearch.addEventListener('change', function() {
+            const coinId = coinSearch.value;
+            const timeframe = timeframeSelect.value;
+            if (coinId) {
+                loadRangeData(coinId, timeframe);
+            }
+        });
+    }
+    
+    if (timeframeSelect) {
+        timeframeSelect.addEventListener('change', function() {
+            const coinId = coinSearch.value;
+            const timeframe = timeframeSelect.value;
+            if (coinId) {
+                loadRangeData(coinId, timeframe);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

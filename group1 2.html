@@ -1,0 +1,681 @@
+{% extends "base.html" %}
+
+{% block title %}Core Mix Indicators - Crypto Trading Signals{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Enhanced Page Header -->
+    <div class="card bg-gradient border-0 mb-4" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.1) 0%, rgba(13, 110, 253, 0.05) 100%);">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-layer-group text-primary fa-2x"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 mb-1 fw-bold">Core Mix Indicators</h1>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-circle text-success me-1" style="font-size: 8px;"></i>
+                                RSI, MACD, and Moving Average analysis
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card bg-dark border-secondary">
+                        <div class="card-body p-3">
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-dark border-secondary">
+                                            <i class="fas fa-coins text-warning"></i>
+                                        </span>
+                                        <select class="form-select bg-dark border-secondary" id="coinSearch">
+                                            <option value="bitcoin">Bitcoin</option>
+                                            <option value="ethereum">Ethereum</option>
+                                            <option value="tether">Tether</option>
+                                            <option value="ripple">XRP</option>
+                                            <option value="binancecoin">BNB</option>
+                                            <option value="solana">Solana</option>
+                                            <option value="usd-coin">USD Coin</option>
+                                            <option value="dogecoin">Dogecoin</option>
+                                            <option value="tron">TRON</option>
+                                            <option value="cardano">Cardano</option>
+                                            <option value="chainlink" selected>Chainlink</option>
+                                            <option value="hyperliquid">Hyperliquid</option>
+                                            <option value="ethena-usde">Ethena USDe</option>
+                                            <option value="sui">Sui</option>
+                                            <option value="stellar">Stellar</option>
+                                            <option value="bitcoin-cash">Bitcoin Cash</option>
+                                            <option value="crypto-com-chain">Cronos</option>
+                                            <option value="avalanche-2">Avalanche</option>
+                                            <option value="hedera-hashgraph">Hedera</option>
+                                            <option value="leo-token">UNUS SED LEO</option>
+                                            <option value="litecoin">Litecoin</option>
+                                            <option value="the-open-network">Toncoin</option>
+                                            <option value="shiba-inu">Shiba Inu</option>
+                                            <option value="uniswap">Uniswap</option>
+                                            <option value="polkadot">Polkadot</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-dark border-secondary">
+                                            <i class="fas fa-calendar-alt text-info"></i>
+                                        </span>
+                                        <select class="form-select bg-dark border-secondary" id="timeframeSelect">
+                                            <option value="7">7 days</option>
+                                            <option value="9">9 days (EMA Fast)</option>
+                                            <option value="10">10 days</option>
+                                            <option value="14">14 days (RSI/ATR)</option>
+                                            <option value="20">20 days (Bollinger)</option>
+                                            <option value="21">21 days (EMA Slow)</option>
+                                            <option value="26">26 days (MACD Slow)</option>
+                                            <option value="30" selected>30 days</option>
+                                            <option value="50">50 days (Medium MA)</option>
+                                            <option value="60">60 days</option>
+                                            <option value="90">90 days</option>
+                                            <option value="120">120 days</option>
+                                            <option value="200">200 days (Long MA)</option>
+                                            <option value="365">365 days</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row mb-4" id="summaryCards">
+        <div class="col-md-4 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">RSI Signal</h6>
+                            <h4 class="mb-0" id="rsiSignal">--</h4>
+                            <small class="text-muted" id="rsiValue">Value: --</small>
+                        </div>
+                        <i class="fas fa-chart-line fa-2x text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">MACD Signal</h6>
+                            <h4 class="mb-0" id="macdSignal">--</h4>
+                            <small class="text-muted" id="macdValue">Value: --</small>
+                        </div>
+                        <i class="fas fa-wave-square fa-2x text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">MA Signal</h6>
+                            <h4 class="mb-0" id="maSignal">--</h4>
+                            <small class="text-muted" id="maValue">Trend: --</small>
+                        </div>
+                        <i class="fas fa-trending-up fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-chart-area me-2"></i>Price Chart with Core Indicators
+                        </h5>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-secondary active" data-chart="combined">Combined</button>
+                            <button class="btn btn-outline-secondary" data-chart="rsi">RSI</button>
+                            <button class="btn btn-outline-secondary" data-chart="macd">MACD</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="indicatorChart" height="400"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Current Trading Signals -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-bullseye me-2"></i>Current Trading Signals
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="currentSignalsList">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                            <p>Select a cryptocurrency to view current trading signals</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detailed Analysis -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-list-ul me-2"></i>Signal Details
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="signalDetails">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                            <p>Select a cryptocurrency to view detailed signal analysis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Indicator Info
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion accordion-flush" id="indicatorAccordion">
+                        <div class="accordion-item bg-dark border-secondary">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#rsiInfo">
+                                    RSI (Relative Strength Index)
+                                </button>
+                            </h2>
+                            <div id="rsiInfo" class="accordion-collapse collapse" data-bs-parent="#indicatorAccordion">
+                                <div class="accordion-body">
+                                    <p class="small text-muted">
+                                        RSI measures the speed and magnitude of price changes. 
+                                        Values above 70 indicate overbought conditions (sell signal), 
+                                        while values below 30 indicate oversold conditions (buy signal).
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item bg-dark border-secondary">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#macdInfo">
+                                    MACD
+                                </button>
+                            </h2>
+                            <div id="macdInfo" class="accordion-collapse collapse" data-bs-parent="#indicatorAccordion">
+                                <div class="accordion-body">
+                                    <p class="small text-muted">
+                                        MACD shows the relationship between two moving averages. 
+                                        When MACD crosses above the signal line, it's a bullish signal. 
+                                        When it crosses below, it's a bearish signal.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item bg-dark border-secondary">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#maInfo">
+                                    Moving Averages
+                                </button>
+                            </h2>
+                            <div id="maInfo" class="accordion-collapse collapse" data-bs-parent="#indicatorAccordion">
+                                <div class="accordion-body">
+                                    <p class="small text-muted">
+                                        Moving averages smooth out price data to identify trends. 
+                                        When short MA crosses above long MA, it's a bullish signal. 
+                                        When it crosses below, it's a bearish signal.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signal History Table -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history me-2"></i>Signal History
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Indicator</th>
+                                    <th>Signal</th>
+                                    <th>Strength</th>
+                                    <th>Value</th>
+                                    <th>Description</th>
+                                </tr>
+                            </thead>
+                            <tbody id="signalHistoryTable">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        <i class="fas fa-clock fa-2x mb-2 opacity-25"></i><br>
+                                        No signal history available
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentChartType = 'combined';
+let indicatorChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadIndicatorData('chainlink'); // Default to Chainlink
+    
+    // Initialize dropdown event listener
+    const coinSelect = document.getElementById('coinSearch');
+    if (coinSelect) {
+        coinSelect.addEventListener('change', function() {
+            loadIndicatorData();
+        });
+    }
+    
+    // Initialize update button
+    const updateBtn = document.getElementById('updateBtn');
+    if (updateBtn) {
+        updateBtn.addEventListener('click', function() {
+            loadIndicatorData();
+        });
+    }
+    
+    // Chart type selector
+    document.querySelectorAll('[data-chart]').forEach(button => {
+        button.addEventListener('click', function() {
+            document.querySelectorAll('[data-chart]').forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            currentChartType = this.dataset.chart;
+            updateChartDisplay();
+        });
+    });
+});
+
+function loadSupportedCoins() {
+    fetch('/api/coins')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success !== false) {
+                const select = document.getElementById('coinSearch');
+                select.innerHTML = '<option value="">Select Cryptocurrency...</option>';
+                
+                data.forEach(coin => {
+                    const option = document.createElement('option');
+                    option.value = coin.id;
+                    option.textContent = `${coin.name} (${coin.symbol})`;
+                    select.appendChild(option);
+                });
+                
+                select.value = 'chainlink';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading coins:', error);
+            showErrorMessage('Failed to load supported cryptocurrencies');
+        });
+}
+
+function loadIndicatorData(coinId) {
+    if (!coinId) {
+        const coinSearchEl = document.getElementById('coinSearch');
+        coinId = coinSearchEl ? coinSearchEl.value : null;
+    }
+    
+    if (!coinId) {
+        showWarningMessage('Please select a cryptocurrency');
+        return;
+    }
+    
+    const days = document.getElementById('timeframeSelect').value;
+    
+    showLoadingModal();
+    
+    fetch(`/api/data?coin_id=${coinId}&days=${days}&group=group1`)
+        .then(response => response.json())
+        .then(data => {
+            hideLoadingModal();
+            
+            if (data.success === false) {
+                throw new Error(data.error?.message || 'Failed to load data');
+            }
+            
+            updateSummaryCards(data);
+            updateIndicatorChart(data);
+            updateCurrentSignalsList(data);
+            updateSignalDetails(data);
+            updateSignalHistory(data);
+            
+            showSuccessMessage('Core indicators updated successfully');
+        })
+        .catch(error => {
+            hideLoadingModal();
+            console.error('Error loading indicator data:', error);
+            showErrorMessage('Failed to load indicator data: ' + error.message);
+        });
+}
+
+function updateSummaryCards(data) {
+    const signals = data.trading_signals || [];
+    
+    // Find signals by indicator
+    const rsiSignal = signals.find(s => s.indicator === 'rsi');
+    const macdSignal = signals.find(s => s.indicator === 'macd');
+    const maSignal = signals.find(s => s.indicator === 'moving_average');
+    
+    // Update RSI card
+    if (rsiSignal) {
+        updateSignalCard('rsi', rsiSignal);
+    } else {
+        resetSignalCard('rsi');
+    }
+    
+    // Update MACD card
+    if (macdSignal) {
+        updateSignalCard('macd', macdSignal);
+    } else {
+        resetSignalCard('macd');
+    }
+    
+    // Update MA card
+    if (maSignal) {
+        updateSignalCard('ma', maSignal);
+    } else {
+        resetSignalCard('ma');
+    }
+}
+
+function updateSignalCard(type, signal) {
+    const signalElement = document.getElementById(`${type}Signal`);
+    const valueElement = document.getElementById(`${type}Value`);
+    
+    if (!signalElement || !valueElement) {
+        console.warn(`Signal card elements not found for type: ${type}`);
+        return;
+    }
+    
+    const signalColors = {
+        'buy': 'text-success',
+        'sell': 'text-danger',
+        'hold': 'text-secondary'
+    };
+    
+    signalElement.textContent = signal.signal_type.toUpperCase();
+    signalElement.className = `mb-0 ${signalColors[signal.signal_type] || 'text-secondary'}`;
+    
+    valueElement.textContent = `Value: ${signal.value.toFixed(2)}`;
+}
+
+function resetSignalCard(type) {
+    const signalElement = document.getElementById(`${type}Signal`);
+    const valueElement = document.getElementById(`${type}Value`);
+    
+    if (!signalElement || !valueElement) {
+        console.warn(`Signal card elements not found for type: ${type}`);
+        return;
+    }
+    
+    signalElement.textContent = '--';
+    signalElement.className = 'mb-0 text-muted';
+    valueElement.textContent = 'Value: --';
+}
+
+function updateIndicatorChart(data) {
+    const chartElement = document.getElementById('indicatorChart');
+    
+    if (!chartElement) {
+        console.warn('indicatorChart element not found');
+        return;
+    }
+    
+    try {
+        const ctx = chartElement.getContext('2d');
+        
+        if (indicatorChart) {
+            indicatorChart.destroy();
+        }
+        
+        const historicalData = data.historical_data || [];
+        const indicators = data.technical_indicators || {};
+        
+        if (historicalData.length === 0) {
+            return;
+        }
+        
+        indicatorChart = createCombinedChart(ctx, historicalData, indicators);
+    } catch (error) {
+        console.error('Error updating indicator chart:', error);
+    }
+}
+
+function updateChartDisplay() {
+    if (indicatorChart && indicatorChart.data) {
+        // Update chart visibility based on current type
+        const datasets = indicatorChart.data.datasets;
+        
+        datasets.forEach(dataset => {
+            if (currentChartType === 'combined') {
+                dataset.hidden = false;
+            } else if (currentChartType === 'rsi') {
+                dataset.hidden = !dataset.label.toLowerCase().includes('rsi');
+            } else if (currentChartType === 'macd') {
+                dataset.hidden = !dataset.label.toLowerCase().includes('macd');
+            }
+        });
+        
+        indicatorChart.update();
+    }
+}
+
+function updateCurrentSignalsList(data) {
+    const signalsContainer = document.getElementById('currentSignalsList');
+    const signals = data.trading_signals || [];
+    
+    if (signals.length === 0) {
+        signalsContainer.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                <p>No trading signals available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    signalsContainer.innerHTML = signals.map(signal => {
+        const signalColors = {
+            'buy': 'success',
+            'sell': 'danger',
+            'hold': 'secondary'
+        };
+        
+        const color = signalColors[signal.signal_type] || 'secondary';
+        const strengthPercent = (signal.strength * 100).toFixed(0);
+        
+        return `
+            <div class="border-bottom border-secondary pb-2 mb-2">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong class="text-${color}">${signal.indicator.toUpperCase()}</strong>
+                        <span class="badge bg-${color} ms-2">${signal.signal_type.toUpperCase()}</span>
+                    </div>
+                    <small class="text-muted">${strengthPercent}%</small>
+                </div>
+                <small class="text-muted">${signal.description}</small>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateSignalDetails(data) {
+    const container = document.getElementById('signalDetails');
+    const signals = data.trading_signals || [];
+    
+    if (signals.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                <p>No signal details available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = signals.map(signal => {
+        const signalColors = {
+            'buy': 'success',
+            'sell': 'danger',
+            'hold': 'secondary'
+        };
+        
+        const color = signalColors[signal.signal_type] || 'secondary';
+        const strengthPercent = (signal.strength * 100).toFixed(0);
+        const time = new Date(signal.timestamp).toLocaleString();
+        
+        return `
+            <div class="card bg-secondary border-0 mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <h6 class="card-title text-${color}">
+                            ${signal.indicator.toUpperCase()}
+                            <span class="badge bg-${color} ms-2">${signal.signal_type.toUpperCase()}</span>
+                        </h6>
+                        <div class="text-end">
+                            <div class="text-${color} fw-bold">${strengthPercent}%</div>
+                            <small class="text-muted">Strength</small>
+                        </div>
+                    </div>
+                    <p class="card-text">${signal.description}</p>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Value:</small>
+                            <div class="fw-bold">${signal.value.toFixed(4)}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Time:</small>
+                            <div class="fw-bold">${time}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateSignalHistory(data) {
+    const tbody = document.getElementById('signalHistoryTable');
+    const signals = data.trading_signals || [];
+    
+    if (signals.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="6" class="text-center text-muted py-4">
+                    <i class="fas fa-clock fa-2x mb-2 opacity-25"></i><br>
+                    No signal history available
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = signals.map(signal => {
+        const signalColors = {
+            'buy': 'success',
+            'sell': 'danger',
+            'hold': 'secondary'
+        };
+        
+        const color = signalColors[signal.signal_type] || 'secondary';
+        const strengthPercent = (signal.strength * 100).toFixed(0);
+        const time = new Date(signal.timestamp).toLocaleString();
+        
+        return `
+            <tr>
+                <td>${time}</td>
+                <td><span class="badge bg-info">${signal.indicator.toUpperCase()}</span></td>
+                <td><span class="badge bg-${color}">${signal.signal_type.toUpperCase()}</span></td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar bg-${color}" style="width: ${strengthPercent}%">
+                            ${strengthPercent}%
+                        </div>
+                    </div>
+                </td>
+                <td>${signal.value.toFixed(4)}</td>
+                <td class="small">${signal.description}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// Add event listeners for automatic refresh
+document.addEventListener('DOMContentLoaded', function() {
+    const coinSearch = document.getElementById('coinSearch');
+    const timeframeSelect = document.getElementById('timeframeSelect');
+    
+    if (coinSearch) {
+        coinSearch.addEventListener('change', function() {
+            const coinId = coinSearch.value;
+            const timeframe = timeframeSelect.value;
+            if (coinId) {
+                loadIndicatorData(coinId, timeframe);
+            }
+        });
+    }
+    
+    if (timeframeSelect) {
+        timeframeSelect.addEventListener('change', function() {
+            const coinId = coinSearch.value;
+            const timeframe = timeframeSelect.value;
+            if (coinId) {
+                loadIndicatorData(coinId, timeframe);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

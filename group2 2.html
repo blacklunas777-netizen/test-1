@@ -1,0 +1,835 @@
+{% extends "base.html" %}
+
+{% block title %}Volatility Gauges - Crypto Trading Signals{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Enhanced Page Header -->
+    <div class="card bg-gradient border-0 mb-4" style="background: linear-gradient(135deg, rgba(23, 162, 184, 0.1) 0%, rgba(23, 162, 184, 0.05) 100%);">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-info bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-wave-square text-info fa-2x"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 mb-1 fw-bold">Volatility Gauges</h1>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-circle text-success me-1" style="font-size: 8px;"></i>
+                                Bollinger Bands, ATR, and volatility analysis
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card bg-dark border-secondary">
+                        <div class="card-body p-3">
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-dark border-secondary">
+                                            <i class="fas fa-coins text-warning"></i>
+                                        </span>
+                                        <select class="form-select bg-dark border-secondary" id="coinSearch">
+                                            <option value="bitcoin">Bitcoin</option>
+                                            <option value="ethereum">Ethereum</option>
+                                            <option value="tether">Tether</option>
+                                            <option value="ripple">XRP</option>
+                                            <option value="binancecoin">BNB</option>
+                                            <option value="solana">Solana</option>
+                                            <option value="usd-coin">USD Coin</option>
+                                            <option value="dogecoin">Dogecoin</option>
+                                            <option value="tron">TRON</option>
+                                            <option value="cardano">Cardano</option>
+                                            <option value="chainlink" selected>Chainlink</option>
+                                            <option value="hyperliquid">Hyperliquid</option>
+                                            <option value="ethena-usde">Ethena USDe</option>
+                                            <option value="sui">Sui</option>
+                                            <option value="stellar">Stellar</option>
+                                            <option value="bitcoin-cash">Bitcoin Cash</option>
+                                            <option value="crypto-com-chain">Cronos</option>
+                                            <option value="avalanche-2">Avalanche</option>
+                                            <option value="hedera-hashgraph">Hedera</option>
+                                            <option value="leo-token">UNUS SED LEO</option>
+                                            <option value="litecoin">Litecoin</option>
+                                            <option value="the-open-network">Toncoin</option>
+                                            <option value="shiba-inu">Shiba Inu</option>
+                                            <option value="uniswap">Uniswap</option>
+                                            <option value="polkadot">Polkadot</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-12">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-dark border-secondary">
+                                            <i class="fas fa-calendar-alt text-info"></i>
+                                        </span>
+                                        <select class="form-select bg-dark border-secondary" id="timeframeSelect">
+                                            <option value="7">7 days</option>
+                                            <option value="9">9 days (EMA Fast)</option>
+                                            <option value="10">10 days</option>
+                                            <option value="14">14 days (RSI/ATR)</option>
+                                            <option value="20">20 days (Bollinger)</option>
+                                            <option value="21">21 days (EMA Slow)</option>
+                                            <option value="26">26 days (MACD Slow)</option>
+                                            <option value="30" selected>30 days</option>
+                                            <option value="50">50 days (Medium MA)</option>
+                                            <option value="60">60 days</option>
+                                            <option value="90">90 days</option>
+                                            <option value="120">120 days</option>
+                                            <option value="200">200 days (Long MA)</option>
+                                            <option value="365">365 days</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Volatility Metrics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Current Volatility</h6>
+                            <h4 class="mb-0" id="currentVolatility">--%</h4>
+                            <small class="text-muted" id="volatilityStatus">Status: --</small>
+                        </div>
+                        <i class="fas fa-chart-line fa-2x text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Bollinger Signal</h6>
+                            <h4 class="mb-0" id="bollingerSignal">--</h4>
+                            <small class="text-muted" id="bollingerPosition">Position: --</small>
+                        </div>
+                        <i class="fas fa-expand-arrows-alt fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">ATR</h6>
+                            <h4 class="mb-0" id="atrValue">--</h4>
+                            <small class="text-muted" id="atrTrend">Trend: --</small>
+                        </div>
+                        <i class="fas fa-arrows-alt-v fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted mb-1">Risk Level</h6>
+                            <h4 class="mb-0" id="riskLevel">--</h4>
+                            <small class="text-muted" id="riskDescription">--</small>
+                        </div>
+                        <i class="fas fa-exclamation-triangle fa-2x text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Volatility Chart -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h5 class="card-title mb-0">
+                            <i class="fas fa-chart-area me-2"></i>Volatility Analysis
+                        </h5>
+                        <div class="btn-group btn-group-sm">
+                            <button class="btn btn-outline-secondary active" data-view="bollinger">Bollinger Bands</button>
+                            <button class="btn btn-outline-secondary" data-view="volatility">Volatility</button>
+                            <button class="btn btn-outline-secondary" data-view="atr">ATR</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <canvas id="volatilityChart" height="400"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analysis Dashboard -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Volatility Breakdown
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="volatilityBreakdown">
+                        <div class="text-center text-muted py-4">
+                            <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                            <p>Select a cryptocurrency to view volatility analysis</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Indicator Info
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="accordion accordion-flush" id="indicatorAccordion">
+                        <div class="accordion-item bg-dark border-secondary">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#bollingerInfo">
+                                    Bollinger Bands
+                                </button>
+                            </h2>
+                            <div id="bollingerInfo" class="accordion-collapse collapse" data-bs-parent="#indicatorAccordion">
+                                <div class="accordion-body">
+                                    <p class="small text-muted">
+                                        Bollinger Bands consist of a moving average with upper and lower bands. 
+                                        When price touches the upper band, it may indicate overbought conditions. 
+                                        When price touches the lower band, it may indicate oversold conditions.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item bg-dark border-secondary">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#atrInfo">
+                                    ATR (Average True Range)
+                                </button>
+                            </h2>
+                            <div id="atrInfo" class="accordion-collapse collapse" data-bs-parent="#indicatorAccordion">
+                                <div class="accordion-body">
+                                    <p class="small text-muted">
+                                        ATR measures market volatility by calculating the average of true ranges. 
+                                        Higher ATR values indicate higher volatility and larger price swings. 
+                                        Lower ATR values suggest more stable price movements.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item bg-dark border-secondary">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button collapsed bg-dark text-light" type="button" data-bs-toggle="collapse" data-bs-target="#volatilityInfo">
+                                    Volatility
+                                </button>
+                            </h2>
+                            <div id="volatilityInfo" class="accordion-collapse collapse" data-bs-parent="#indicatorAccordion">
+                                <div class="accordion-body">
+                                    <p class="small text-muted">
+                                        Volatility measures the degree of price variation over time. 
+                                        High volatility indicates rapid price changes and higher risk/reward potential. 
+                                        Low volatility suggests more predictable price movements.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Volatility Statistics -->
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-calculator me-2"></i>Volatility Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-sm">
+                            <tbody id="volatilityStats">
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-3">
+                                        <i class="fas fa-chart-bar fa-2x mb-2 opacity-25"></i><br>
+                                        No statistics available
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-history me-2"></i>Recent Volatility Events
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="volatilityEvents">
+                        <div class="text-center text-muted py-3">
+                            <i class="fas fa-clock fa-2x mb-2 opacity-25"></i>
+                            <p>No recent events</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let volatilityChart = null;
+let currentView = 'bollinger';
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadVolatilityData('chainlink'); // Default to Chainlink
+    
+    // Initialize dropdown event listener
+    const coinSelect = document.getElementById('coinSearch');
+    if (coinSelect) {
+        coinSelect.addEventListener('change', function() {
+            loadVolatilityData();
+        });
+    }
+    
+    // Initialize update button
+    const updateBtn = document.getElementById('updateBtn');
+    if (updateBtn) {
+        updateBtn.addEventListener('click', function() {
+            loadVolatilityData();
+        });
+    }
+    
+    // View selector
+    document.querySelectorAll('[data-view]').forEach(button => {
+        button.addEventListener('click', function() {
+            document.querySelectorAll('[data-view]').forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            currentView = this.dataset.view;
+            updateChartView();
+        });
+    });
+});
+
+function loadSupportedCoins() {
+    fetch('/api/coins')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success !== false) {
+                const select = document.getElementById('coinSearch');
+                select.innerHTML = '<option value="">Select Cryptocurrency...</option>';
+                
+                data.forEach(coin => {
+                    const option = document.createElement('option');
+                    option.value = coin.id;
+                    option.textContent = `${coin.name} (${coin.symbol})`;
+                    select.appendChild(option);
+                });
+                
+                select.value = 'chainlink';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading coins:', error);
+            showErrorMessage('Failed to load supported cryptocurrencies');
+        });
+}
+
+function loadVolatilityData(coinId) {
+    if (!coinId) {
+        const coinSearchEl = document.getElementById('coinSearch');
+        coinId = coinSearchEl ? coinSearchEl.value : null;
+    }
+    
+    if (!coinId) {
+        showWarningMessage('Please select a cryptocurrency');
+        return;
+    }
+    
+    const days = document.getElementById('timeframeSelect').value;
+    
+    showLoadingModal();
+    
+    fetch(`/api/data?coin_id=${coinId}&days=${days}&group=group2`)
+        .then(response => response.json())
+        .then(data => {
+            hideLoadingModal();
+            
+            if (data.success === false) {
+                throw new Error(data.error?.message || 'Failed to load data');
+            }
+            
+            updateVolatilityMetrics(data);
+            updateVolatilityChart(data);
+            updateVolatilityBreakdown(data);
+            updateTradingInsights(data);
+            updateVolatilityStats(data);
+            updateVolatilityEvents(data);
+            
+            showSuccessMessage('Volatility data updated successfully');
+        })
+        .catch(error => {
+            hideLoadingModal();
+            console.error('Error loading volatility data:', error);
+            showErrorMessage('Failed to load volatility data: ' + error.message);
+        });
+}
+
+function updateVolatilityMetrics(data) {
+    const signals = data.trading_signals || [];
+    const indicators = data.technical_indicators || {};
+    
+    // Find volatility-related signals
+    const volatilitySignal = signals.find(s => s.indicator === 'volatility');
+    const bollingerSignal = signals.find(s => s.indicator === 'bollinger_bands');
+    
+    // Update current volatility
+    const currentVolatilityEl = document.getElementById('currentVolatility');
+    const volatilityStatusEl = document.getElementById('volatilityStatus');
+    
+    if (!currentVolatilityEl || !volatilityStatusEl) {
+        console.warn('Volatility metric elements not found');
+        return;
+    }
+    
+    if (volatilitySignal) {
+        currentVolatilityEl.textContent = `${(volatilitySignal.value * 100).toFixed(2)}%`;
+        
+        const status = volatilitySignal.value > 0.05 ? 'HIGH' : volatilitySignal.value > 0.02 ? 'MEDIUM' : 'LOW';
+        const statusColor = volatilitySignal.value > 0.05 ? 'text-danger' : volatilitySignal.value > 0.02 ? 'text-warning' : 'text-success';
+        
+        volatilityStatusEl.innerHTML = `Status: <span class="${statusColor}">${status}</span>`;
+    } else {
+        currentVolatilityEl.textContent = '--%';
+        volatilityStatusEl.textContent = 'Status: --';
+    }
+    
+    // Update Bollinger signal
+    const bollingerSignalEl = document.getElementById('bollingerSignal');
+    const bollingerPositionEl = document.getElementById('bollingerPosition');
+    
+    if (!bollingerSignalEl || !bollingerPositionEl) {
+        console.warn('Bollinger signal elements not found');
+        return;
+    }
+    
+    if (bollingerSignal) {
+        const signalColors = {
+            'buy': 'text-success',
+            'sell': 'text-danger',
+            'hold': 'text-secondary'
+        };
+        
+        bollingerSignalEl.textContent = bollingerSignal.signal_type.toUpperCase();
+        bollingerSignalEl.className = `mb-0 ${signalColors[bollingerSignal.signal_type] || 'text-secondary'}`;
+        
+        const position = bollingerSignal.description.includes('upper') ? 'Upper Band' :
+                        bollingerSignal.description.includes('lower') ? 'Lower Band' : 'Middle';
+        bollingerPositionEl.textContent = `Position: ${position}`;
+    } else {
+        bollingerSignalEl.textContent = '--';
+        bollingerSignalEl.className = 'mb-0 text-muted';
+        bollingerPositionEl.textContent = 'Position: --';
+    }
+    
+    // Calculate ATR from indicators
+    const atrValueEl = document.getElementById('atrValue');
+    const atrTrendEl = document.getElementById('atrTrend');
+    
+    if (!atrValueEl || !atrTrendEl) {
+        console.warn('ATR elements not found');
+        return;
+    }
+    
+    const atrData = indicators.atr;
+    if (atrData && atrData.length > 0) {
+        const latestATR = atrData[atrData.length - 1].value;
+        atrValueEl.textContent = latestATR.toFixed(4);
+        
+        const prevATR = atrData.length > 1 ? atrData[atrData.length - 2].value : latestATR;
+        const trend = latestATR > prevATR ? 'INCREASING' : latestATR < prevATR ? 'DECREASING' : 'STABLE';
+        const trendColor = latestATR > prevATR ? 'text-danger' : latestATR < prevATR ? 'text-success' : 'text-secondary';
+        
+        atrTrendEl.innerHTML = `Trend: <span class="${trendColor}">${trend}</span>`;
+    } else {
+        atrValueEl.textContent = '--';
+        atrTrendEl.textContent = 'Trend: --';
+    }
+    
+    // Calculate risk level
+    const riskScore = calculateRiskLevel(data);
+    updateRiskLevel(riskScore);
+}
+
+function calculateRiskLevel(data) {
+    const signals = data.trading_signals || [];
+    let riskScore = 0;
+    
+    signals.forEach(signal => {
+        if (signal.indicator === 'volatility' && signal.value > 0.05) {
+            riskScore += 3;
+        } else if (signal.indicator === 'volatility' && signal.value > 0.02) {
+            riskScore += 2;
+        } else if (signal.indicator === 'volatility') {
+            riskScore += 1;
+        }
+    });
+    
+    return riskScore;
+}
+
+function updateRiskLevel(riskScore) {
+    let level, color, description;
+    
+    if (riskScore >= 3) {
+        level = 'HIGH';
+        color = 'text-danger';
+        description = 'High volatility detected';
+    } else if (riskScore >= 2) {
+        level = 'MEDIUM';
+        color = 'text-warning';
+        description = 'Moderate volatility';
+    } else {
+        level = 'LOW';
+        color = 'text-success';
+        description = 'Low volatility environment';
+    }
+    
+    const riskLevelEl = document.getElementById('riskLevel');
+    const riskDescriptionEl = document.getElementById('riskDescription');
+    
+    if (!riskLevelEl || !riskDescriptionEl) {
+        console.warn('Risk level elements not found');
+        return;
+    }
+    
+    riskLevelEl.textContent = level;
+    riskLevelEl.className = `mb-0 ${color}`;
+    riskDescriptionEl.textContent = description;
+}
+
+function updateVolatilityChart(data) {
+    const chartElement = document.getElementById('volatilityChart');
+    
+    if (!chartElement) {
+        console.warn('volatilityChart element not found');
+        return;
+    }
+    
+    try {
+        const ctx = chartElement.getContext('2d');
+        
+        if (volatilityChart) {
+            volatilityChart.destroy();
+        }
+        
+        const historicalData = data.historical_data || [];
+        const indicators = data.technical_indicators || {};
+        
+        if (historicalData.length === 0) {
+            return;
+        }
+        
+        volatilityChart = createVolatilityChart(ctx, historicalData, indicators);
+    } catch (error) {
+        console.error('Error updating volatility chart:', error);
+    }
+}
+
+function updateChartView() {
+    if (volatilityChart && volatilityChart.data) {
+        const datasets = volatilityChart.data.datasets;
+        
+        datasets.forEach(dataset => {
+            const label = dataset.label.toLowerCase();
+            
+            if (currentView === 'bollinger') {
+                dataset.hidden = !label.includes('bollinger') && !label.includes('price');
+            } else if (currentView === 'volatility') {
+                dataset.hidden = !label.includes('volatility');
+            } else if (currentView === 'atr') {
+                dataset.hidden = !label.includes('atr');
+            }
+        });
+        
+        volatilityChart.update();
+    }
+}
+
+function updateVolatilityBreakdown(data) {
+    const container = document.getElementById('volatilityBreakdown');
+    if (!container) return; // Guard against missing element
+    
+    const signals = data.trading_signals || [];
+    
+    if (signals.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                <p>No volatility analysis available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = signals.map(signal => {
+        const signalColors = {
+            'buy': 'success',
+            'sell': 'danger',
+            'hold': 'secondary'
+        };
+        
+        const color = signalColors[signal.signal_type] || 'secondary';
+        const strengthPercent = (signal.strength * 100).toFixed(0);
+        
+        return `
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <div class="card bg-secondary border-0">
+                        <div class="card-body">
+                            <h6 class="card-title text-${color}">${signal.indicator.toUpperCase()}</h6>
+                            <p class="card-text small">${signal.description}</p>
+                            <div class="d-flex justify-content-between">
+                                <span class="badge bg-${color}">${signal.signal_type.toUpperCase()}</span>
+                                <span class="text-${color}">${strengthPercent}% strength</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateTradingInsights(data) {
+    const container = document.getElementById('tradingInsights');
+    if (!container) return; // Guard against missing element
+    
+    const signals = data.trading_signals || [];
+    
+    const insights = generateVolatilityInsights(signals);
+    
+    if (insights.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-brain fa-2x mb-3 opacity-25"></i>
+                <p>No insights available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = insights.map(insight => `
+        <div class="alert alert-${insight.type} alert-dismissible fade show" role="alert">
+            <i class="fas fa-${insight.icon} me-2"></i>
+            <strong>${insight.title}</strong><br>
+            ${insight.message}
+        </div>
+    `).join('');
+}
+
+function generateVolatilityInsights(signals) {
+    const insights = [];
+    
+    signals.forEach(signal => {
+        if (signal.indicator === 'volatility') {
+            if (signal.value > 0.05) {
+                insights.push({
+                    type: 'warning',
+                    icon: 'exclamation-triangle',
+                    title: 'High Volatility Alert',
+                    message: 'Current volatility is elevated. Consider position sizing and risk management.'
+                });
+            } else if (signal.value < 0.01) {
+                insights.push({
+                    type: 'info',
+                    icon: 'info-circle',
+                    title: 'Low Volatility Period',
+                    message: 'Market is in a low volatility phase. Potential for increased movement ahead.'
+                });
+            }
+        }
+        
+        if (signal.indicator === 'bollinger_bands') {
+            if (signal.signal_type === 'buy') {
+                insights.push({
+                    type: 'success',
+                    icon: 'arrow-up',
+                    title: 'Bollinger Band Signal',
+                    message: 'Price is near lower band, potential bounce opportunity.'
+                });
+            } else if (signal.signal_type === 'sell') {
+                insights.push({
+                    type: 'danger',
+                    icon: 'arrow-down',
+                    title: 'Bollinger Band Signal',
+                    message: 'Price is near upper band, potential reversal zone.'
+                });
+            }
+        }
+    });
+    
+    return insights.slice(0, 3); // Limit to 3 insights
+}
+
+function updateVolatilityStats(data) {
+    const tbody = document.getElementById('volatilityStats');
+    if (!tbody) return; // Guard against missing element
+    
+    const indicators = data.technical_indicators || {};
+    
+    const stats = calculateVolatilityStatistics(data);
+    
+    if (Object.keys(stats).length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="2" class="text-center text-muted py-3">
+                    <i class="fas fa-chart-bar fa-2x mb-2 opacity-25"></i><br>
+                    No statistics available
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    tbody.innerHTML = Object.entries(stats).map(([key, value]) => `
+        <tr>
+            <td class="text-muted">${key}</td>
+            <td class="fw-bold">${value}</td>
+        </tr>
+    `).join('');
+}
+
+function calculateVolatilityStatistics(data) {
+    const stats = {};
+    const historicalData = data.historical_data || [];
+    
+    if (historicalData.length === 0) {
+        return stats;
+    }
+    
+    // Calculate basic price statistics
+    const prices = historicalData.map(d => d.close);
+    const returns = [];
+    
+    for (let i = 1; i < prices.length; i++) {
+        returns.push((prices[i] - prices[i-1]) / prices[i-1]);
+    }
+    
+    if (returns.length > 0) {
+        const avgReturn = returns.reduce((a, b) => a + b, 0) / returns.length;
+        const variance = returns.reduce((a, b) => a + Math.pow(b - avgReturn, 2), 0) / returns.length;
+        const volatility = Math.sqrt(variance) * Math.sqrt(252); // Annualized volatility
+        
+        stats['Daily Volatility'] = `${(Math.sqrt(variance) * 100).toFixed(2)}%`;
+        stats['Annualized Volatility'] = `${(volatility * 100).toFixed(2)}%`;
+        stats['Average Return'] = `${(avgReturn * 100).toFixed(2)}%`;
+        stats['Price Range'] = `$${Math.min(...prices).toFixed(2)} - $${Math.max(...prices).toFixed(2)}`;
+    }
+    
+    return stats;
+}
+
+function updateVolatilityEvents(data) {
+    const container = document.getElementById('volatilityEvents');
+    if (!container) return; // Guard against missing element
+    
+    const signals = data.trading_signals || [];
+    
+    // Filter for significant volatility events
+    const events = signals.filter(signal => 
+        signal.strength > 0.7 || 
+        signal.indicator === 'volatility' ||
+        signal.indicator === 'bollinger_bands'
+    );
+    
+    if (events.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-3">
+                <i class="fas fa-clock fa-2x mb-2 opacity-25"></i>
+                <p>No recent events</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = events.slice(-5).map(event => {
+        const time = new Date(event.timestamp).toLocaleString();
+        const signalColors = {
+            'buy': 'success',
+            'sell': 'danger',
+            'hold': 'secondary'
+        };
+        
+        const color = signalColors[event.signal_type] || 'secondary';
+        
+        return `
+            <div class="d-flex align-items-center mb-2">
+                <div class="me-3">
+                    <i class="fas fa-circle text-${color}" style="font-size: 0.5rem;"></i>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between">
+                        <strong class="small">${event.indicator.toUpperCase()}</strong>
+                        <small class="text-muted">${time}</small>
+                    </div>
+                    <div class="small text-muted">${event.description}</div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+// Add event listeners for automatic refresh
+document.addEventListener('DOMContentLoaded', function() {
+    const coinSearch = document.getElementById('coinSearch');
+    const timeframeSelect = document.getElementById('timeframeSelect');
+    
+    if (coinSearch) {
+        coinSearch.addEventListener('change', function() {
+            const coinId = coinSearch.value;
+            const timeframe = timeframeSelect.value;
+            if (coinId) {
+                loadVolatilityData(coinId, timeframe);
+            }
+        });
+    }
+    
+    if (timeframeSelect) {
+        timeframeSelect.addEventListener('change', function() {
+            const coinId = coinSearch.value;
+            const timeframe = timeframeSelect.value;
+            if (coinId) {
+                loadVolatilityData(coinId, timeframe);
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,466 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Crypto Trading Signals{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Enhanced Page Header -->
+    <div class="card bg-gradient border-0 mb-4" style="background: linear-gradient(135deg, rgba(13, 110, 253, 0.1) 0%, rgba(13, 110, 253, 0.05) 100%);">
+        <div class="card-body p-4">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-primary bg-opacity-10 rounded-circle p-3 me-3">
+                            <i class="fas fa-chart-line text-primary fa-2x"></i>
+                        </div>
+                        <div>
+                            <h1 class="h2 mb-1 fw-bold">Trading Dashboard</h1>
+                            <p class="text-muted mb-0">
+                                <i class="fas fa-circle text-success me-1" style="font-size: 8px;"></i>
+                                Real-time cryptocurrency market analysis and trading signals
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="card bg-dark border-secondary">
+                        <div class="card-body p-3">
+                            <div class="row g-2">
+                                <div class="col-12">
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-dark border-secondary">
+                                            <i class="fas fa-coins text-warning"></i>
+                                        </span>
+                                        <select class="form-select bg-dark border-secondary" id="coinSearch">
+                                            <option value="bitcoin">Bitcoin</option>
+                                            <option value="ethereum">Ethereum</option>
+                                            <option value="tether">Tether</option>
+                                            <option value="ripple">XRP</option>
+                                            <option value="binancecoin">BNB</option>
+                                            <option value="solana">Solana</option>
+                                            <option value="usd-coin">USD Coin</option>
+                                            <option value="dogecoin">Dogecoin</option>
+                                            <option value="tron">TRON</option>
+                                            <option value="cardano">Cardano</option>
+                                            <option value="chainlink" selected>Chainlink</option>
+                                            <option value="hyperliquid">Hyperliquid</option>
+                                            <option value="ethena-usde">Ethena USDe</option>
+                                            <option value="sui">Sui</option>
+                                            <option value="stellar">Stellar</option>
+                                            <option value="bitcoin-cash">Bitcoin Cash</option>
+                                            <option value="crypto-com-chain">Cronos</option>
+                                            <option value="avalanche-2">Avalanche</option>
+                                            <option value="hedera-hashgraph">Hedera</option>
+                                            <option value="leo-token">UNUS SED LEO</option>
+                                            <option value="litecoin">Litecoin</option>
+                                            <option value="the-open-network">Toncoin</option>
+                                            <option value="shiba-inu">Shiba Inu</option>
+                                            <option value="uniswap">Uniswap</option>
+                                            <option value="polkadot">Polkadot</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="dashboardLoadingOverlay" class="d-none position-fixed top-0 start-0 w-100 h-100" style="z-index: 1050; background-color: rgba(0, 0, 0, 0.8);">
+        <div class="d-flex align-items-center justify-content-center h-100">
+            <div class="text-center text-white">
+                <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <h5 id="loadingStatus">Loading data...</h5>
+                <p id="loadingDetails" class="text-muted">Initializing...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Market Overview Cards -->
+    <div class="row mb-4" id="marketOverview">
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted mb-1">Current Price</h6>
+                            <h4 class="mb-0" id="currentPrice">$--</h4>
+                        </div>
+                        <div class="text-end">
+                            <i class="fas fa-dollar-sign text-primary fa-2x"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge" id="priceChange">--%</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted mb-1">Market Cap</h6>
+                            <h4 class="mb-0" id="marketCap">$--</h4>
+                        </div>
+                        <div class="text-end">
+                            <i class="fas fa-chart-pie text-info fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted mb-1">24h Volume</h6>
+                            <h4 class="mb-0" id="volume24h">$--</h4>
+                        </div>
+                        <div class="text-end">
+                            <i class="fas fa-chart-bar text-warning fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6 class="text-muted mb-1">Signal Strength</h6>
+                            <h4 class="mb-0" id="signalStrength">--%</h4>
+                        </div>
+                        <div class="text-end">
+                            <i class="fas fa-signal text-success fa-2x"></i>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="badge" id="overallSignal">HOLD</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row mb-4">
+        <div class="col-12 mb-3">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line me-2"></i>90-Day Price Chart
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="priceChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Signal Groups Overview -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-dark border-secondary">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-layer-group me-2"></i>Signal Groups Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-secondary border-0">
+                                <div class="card-body text-center">
+                                    <a href="{{ url_for('group1') }}" class="text-decoration-none">
+                                        <i class="fas fa-layer-group fa-2x text-primary mb-2"></i>
+                                        <h6 class="card-title">Core Mix</h6>
+                                        <p class="card-text small text-muted">RSI, MACD, Moving Averages</p>
+                                        <span class="badge bg-primary">View Signals</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-secondary border-0">
+                                <div class="card-body text-center">
+                                    <a href="{{ url_for('group2') }}" class="text-decoration-none">
+                                        <i class="fas fa-wave-square fa-2x text-info mb-2"></i>
+                                        <h6 class="card-title">Volatility Gauges</h6>
+                                        <p class="card-text small text-muted">Bollinger Bands, ATR, Volatility</p>
+                                        <span class="badge bg-info">View Signals</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-secondary border-0">
+                                <div class="card-body text-center">
+                                    <a href="{{ url_for('group3') }}" class="text-decoration-none">
+                                        <i class="fas fa-trending-up fa-2x text-warning mb-2"></i>
+                                        <h6 class="card-title">Momentum & Trend</h6>
+                                        <p class="card-text small text-muted">Momentum, ROC, Trend Strength</p>
+                                        <span class="badge bg-warning">View Signals</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <div class="card bg-secondary border-0">
+                                <div class="card-body text-center">
+                                    <a href="{{ url_for('group4') }}" class="text-decoration-none">
+                                        <i class="fas fa-chart-area fa-2x text-success mb-2"></i>
+                                        <h6 class="card-title">Range & Breakout</h6>
+                                        <p class="card-text small text-muted">Support/Resistance, Breakouts</p>
+                                        <span class="badge bg-success">View Signals</span>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let priceChart = null;
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Get elements once
+    const coinSearch = document.getElementById('coinSearch');
+    const updateBtn = document.getElementById('updateBtn');
+    const timeframeSelect = document.getElementById('timeframeSelect');
+    
+    // Auto-load Chainlink data when dashboard opens (default selection)
+    if (coinSearch) {
+        // Force Chainlink selection and load data
+        coinSearch.value = 'chainlink';
+        
+        // Add dropdown change event listener
+        coinSearch.addEventListener('change', function() {
+            loadDashboardData(this.value);
+        });
+        
+        // Delay loading to ensure all components are ready
+        setTimeout(() => {
+            loadDashboardData('chainlink');
+        }, 500);
+    }
+    
+    // Add event listener for update button
+    if (updateBtn) {
+        updateBtn.addEventListener('click', function() {
+            if (coinSearch && coinSearch.value) {
+                loadDashboardData(coinSearch.value);
+            }
+        });
+    }
+    
+    // Initialize timeframe selector
+    if (timeframeSelect) {
+        timeframeSelect.addEventListener('change', function() {
+            if (coinSearch && coinSearch.value) {
+                loadDashboardData(coinSearch.value);
+            }
+        });
+    }
+});
+
+// Remove old autocomplete functionality - using dropdown now
+
+function loadDashboardData(coinId) {
+    if (!coinId) {
+        const coinSearch = document.getElementById('coinSearch');
+        coinId = coinSearch ? coinSearch.value : '';
+    }
+    
+    if (!coinId) {
+        console.warn('Please enter a cryptocurrency');
+        return;
+    }
+    
+    console.log('Loading data for:', coinId);
+    
+    // Show loading overlay
+    showDashboardLoading('Connecting to market data API...', 'Fetching real-time prices and market information');
+    
+    fetch(`/api/data?coin_id=${coinId}&days=90&group=group1`)
+        .then(response => {
+            updateLoadingStatus('Processing market data...', 'Calculating technical indicators and signals');
+            return response.json();
+        })
+        .then(data => {
+            console.log('Data loaded successfully');
+            
+            if (data.success === false) {
+                throw new Error(data.error?.message || 'Failed to load data');
+            }
+            
+            updateLoadingStatus('Updating dashboard...', 'Rendering charts and market overview');
+            
+            updateMarketOverview(data);
+            updatePriceChart(data);
+            
+            // Hide loading overlay after brief delay to show completion
+            setTimeout(() => {
+                hideDashboardLoading();
+                console.log('Dashboard updated successfully');
+            }, 500);
+        })
+        .catch(error => {
+            console.error('Error loading dashboard data:', error);
+            updateLoadingStatus('Error loading data', 'Please try selecting a different cryptocurrency', true);
+            setTimeout(() => {
+                hideDashboardLoading();
+            }, 2000);
+        });
+}
+
+// Loading overlay helper functions
+function showDashboardLoading(status, details) {
+    const overlay = document.getElementById('dashboardLoadingOverlay');
+    const statusElement = document.getElementById('loadingStatus');
+    const detailsElement = document.getElementById('loadingDetails');
+    
+    if (overlay && statusElement && detailsElement) {
+        statusElement.textContent = status;
+        detailsElement.textContent = details;
+        overlay.classList.remove('d-none');
+    }
+}
+
+function updateLoadingStatus(status, details, isError = false) {
+    const statusElement = document.getElementById('loadingStatus');
+    const detailsElement = document.getElementById('loadingDetails');
+    
+    if (statusElement && detailsElement) {
+        statusElement.textContent = status;
+        detailsElement.textContent = details;
+        
+        // Add error styling if needed
+        if (isError) {
+            statusElement.className = 'text-danger';
+            detailsElement.className = 'text-muted';
+        } else {
+            statusElement.className = '';
+            detailsElement.className = 'text-muted';
+        }
+    }
+}
+
+function hideDashboardLoading() {
+    const overlay = document.getElementById('dashboardLoadingOverlay');
+    if (overlay) {
+        overlay.classList.add('d-none');
+    }
+}
+
+function updateMarketOverview(data) {
+    const realtime = data.realtime_data || {};
+    const summary = data.signal_summary || {};
+    
+    // Update price
+    const currentPriceEl = document.getElementById('currentPrice');
+    if (currentPriceEl) currentPriceEl.textContent = realtime.price ? `$${formatNumber(realtime.price)}` : '$--';
+    
+    // Update price change
+    const changeElement = document.getElementById('priceChange');
+    if (changeElement) {
+        const change = realtime.change_24h || 0;
+        changeElement.textContent = `${change >= 0 ? '+' : ''}${change.toFixed(2)}%`;
+        changeElement.className = `badge ${change >= 0 ? 'bg-success' : 'bg-danger'}`;
+    }
+    
+    // Update market cap
+    const marketCapEl = document.getElementById('marketCap');
+    if (marketCapEl) marketCapEl.textContent = realtime.market_cap ? `$${formatLargeNumber(realtime.market_cap)}` : '$--';
+    
+    // Update volume
+    const volume24hEl = document.getElementById('volume24h');
+    if (volume24hEl) volume24hEl.textContent = realtime.volume_24h ? `$${formatLargeNumber(realtime.volume_24h)}` : '$--';
+    
+    // Update signal strength
+    const strength = summary.signal_strength || 0;
+    const signalStrengthEl = document.getElementById('signalStrength');
+    if (signalStrengthEl) signalStrengthEl.textContent = `${(strength * 100).toFixed(0)}%`;
+    
+    // Update overall signal
+    const signalElement = document.getElementById('overallSignal');
+    if (signalElement) {
+        const signal = summary.overall_signal || 'HOLD';
+        signalElement.textContent = signal.toUpperCase();
+        
+        const signalColors = {
+            'buy': 'bg-success',
+            'sell': 'bg-danger',
+            'hold': 'bg-secondary'
+        };
+        signalElement.className = `badge ${signalColors[signal.toLowerCase()] || 'bg-secondary'}`;
+    }
+}
+
+
+function updatePriceChart(data) {
+    const chartElement = document.getElementById('priceChart');
+    
+    if (!chartElement) {
+        console.warn('priceChart element not found');
+        return;
+    }
+    
+    try {
+        const ctx = chartElement.getContext('2d');
+        
+        if (priceChart) {
+            priceChart.destroy();
+        }
+        
+        const historicalData = data.historical_data || [];
+        const indicators = data.technical_indicators || {};
+        
+        if (historicalData.length === 0) {
+            return;
+        }
+        
+        priceChart = createPriceChart(ctx, historicalData, indicators);
+    } catch (error) {
+        console.error('Error updating price chart:', error);
+    }
+}
+
+
+function refreshAllData() {
+    const coinSearchEl = document.getElementById('coinSearch');
+    if (!coinSearchEl) {
+        console.warn('coinSearch element not found');
+        return;
+    }
+    
+    const coinId = coinSearchEl.value;
+    if (coinId) {
+        loadDashboardData(coinId);
+    } else {
+        console.warn('Please select a cryptocurrency first');
+    }
+}
+
+
+// This functionality is already handled in the main DOMContentLoaded listener above
+
+</script>
+{% endblock %}

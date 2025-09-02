@@ -1,0 +1,885 @@
+{% extends "base.html" %}
+
+{% block title %}MACD & RSI Signals - Crypto Trading Signals{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Enterprise Page Header -->
+    <div class="mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="h2 mb-1 fw-bold text-white">
+                    <i class="fas fa-chart-line text-primary me-2"></i>MACD & RSI Analysis
+                </h1>
+                <p class="text-muted mb-0">Advanced technical indicators for institutional-grade trading decisions</p>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                    <i class="fas fa-circle fa-xs me-2 text-success" style="animation: pulse 2s infinite;"></i>
+                    Live Data
+                </div>
+                <div class="text-muted small">
+                    Last Update: <span id="lastUpdate">--</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Professional Control Panel -->
+        <div class="card bg-dark border-secondary shadow-lg">
+            <div class="card-body p-4">
+                <div class="row align-items-end g-3">
+                    <div class="col-lg-4 col-md-6">
+                        <label class="form-label text-muted fw-medium mb-2">Asset Selection</label>
+                        <select class="form-select form-select-lg bg-dark border-secondary text-white" id="coinSearch">
+                            <option value="bitcoin">Bitcoin (BTC)</option>
+                            <option value="ethereum">Ethereum (ETH)</option>
+                            <option value="tether">Tether (USDT)</option>
+                            <option value="ripple">XRP (XRP)</option>
+                            <option value="binancecoin">BNB (BNB)</option>
+                            <option value="solana">Solana (SOL)</option>
+                            <option value="usd-coin">USD Coin (USDC)</option>
+                            <option value="dogecoin">Dogecoin (DOGE)</option>
+                            <option value="tron">TRON (TRX)</option>
+                            <option value="cardano">Cardano (ADA)</option>
+                            <option value="chainlink" selected>Chainlink (LINK)</option>
+                            <option value="hyperliquid">Hyperliquid (HYPE)</option>
+                            <option value="ethena-usde">Ethena USDe (USDe)</option>
+                            <option value="sui">Sui (SUI)</option>
+                            <option value="stellar">Stellar (XLM)</option>
+                            <option value="bitcoin-cash">Bitcoin Cash (BCH)</option>
+                            <option value="crypto-com-chain">Cronos (CRO)</option>
+                            <option value="avalanche-2">Avalanche (AVAX)</option>
+                            <option value="hedera-hashgraph">Hedera (HBAR)</option>
+                            <option value="leo-token">UNUS SED LEO (LEO)</option>
+                            <option value="litecoin">Litecoin (LTC)</option>
+                            <option value="the-open-network">Toncoin (TON)</option>
+                            <option value="shiba-inu">Shiba Inu (SHIB)</option>
+                            <option value="uniswap">Uniswap (UNI)</option>
+                            <option value="polkadot">Polkadot (DOT)</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label text-muted fw-medium mb-2">Time Horizon</label>
+                        <select class="form-select form-select-lg bg-dark border-secondary text-white" id="timeframeSelect">
+                            <option value="7">7 Days</option>
+                            <option value="30" selected>30 Days</option>
+                            <option value="60">60 Days</option>
+                            <option value="90">90 Days</option>
+                            <option value="120">4 Months</option>
+                            <option value="365">1 Year</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-3 col-md-6">
+                        <label class="form-label text-muted fw-medium mb-2">Auto-Refresh</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="autoRefresh" checked>
+                            <label class="form-check-label text-muted" for="autoRefresh">
+                                Every 30 seconds
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-lg-2 col-md-6">
+                        <button class="btn btn-primary btn-lg w-100 fw-medium" onclick="loadMACDRSIData()">
+                            <i class="fas fa-sync-alt me-2"></i>Analyze
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enterprise Metrics Dashboard -->
+    <div class="row g-4 mb-4">
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="card bg-dark border-secondary h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 rounded-3 p-2 me-3">
+                                <i class="fas fa-chart-line text-primary"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-0 fw-medium">RSI Signal</h6>
+                                <small class="text-muted">Relative Strength Index</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-end justify-content-between">
+                        <div>
+                            <h2 class="mb-1 fw-bold text-white" id="rsiCurrentSignal">--</h2>
+                            <span class="text-muted small" id="rsiCurrentValue">Value: --</span>
+                        </div>
+                        <div class="text-end">
+                            <div class="bg-primary rounded-circle p-1" style="width: 8px; height: 8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="card bg-dark border-secondary h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-info bg-opacity-10 rounded-3 p-2 me-3">
+                                <i class="fas fa-wave-square text-info"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-0 fw-medium">MACD Signal</h6>
+                                <small class="text-muted">Moving Average Convergence</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-end justify-content-between">
+                        <div>
+                            <h2 class="mb-1 fw-bold text-white" id="macdCurrentSignal">--</h2>
+                            <span class="text-muted small" id="macdCurrentValue">Histogram: --</span>
+                        </div>
+                        <div class="text-end">
+                            <div class="bg-info rounded-circle p-1" style="width: 8px; height: 8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="card bg-dark border-secondary h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success bg-opacity-10 rounded-3 p-2 me-3">
+                                <i class="fas fa-bullseye text-success"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-0 fw-medium">Consensus</h6>
+                                <small class="text-muted">Combined Analysis</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-end justify-content-between">
+                        <div>
+                            <h2 class="mb-1 fw-bold text-white" id="combinedSignal">--</h2>
+                            <span class="text-muted small" id="combinedConfidence">Confidence: --%</span>
+                        </div>
+                        <div class="text-end">
+                            <div class="bg-success rounded-circle p-1" style="width: 8px; height: 8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-xl-3 col-lg-6 col-md-6">
+            <div class="card bg-dark border-secondary h-100 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-warning bg-opacity-10 rounded-3 p-2 me-3">
+                                <i class="fas fa-chart-bar text-warning"></i>
+                            </div>
+                            <div>
+                                <h6 class="text-muted mb-0 fw-medium">Active Signals</h6>
+                                <small class="text-muted">Total Indicators</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-end justify-content-between">
+                        <div>
+                            <h2 class="mb-1 fw-bold text-white" id="signalCount">--</h2>
+                            <span class="text-muted small">Indicators</span>
+                        </div>
+                        <div class="text-end">
+                            <div class="bg-warning rounded-circle p-1" style="width: 8px; height: 8px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enterprise Chart Display -->
+    <div class="card bg-dark border-secondary shadow-lg mb-4">
+        <div class="card-header bg-transparent border-secondary py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1 fw-bold text-white">
+                        <i class="fas fa-chart-area text-info me-2"></i>Technical Analysis
+                    </h5>
+                    <p class="text-muted mb-0 small">Professional-grade charting with MACD and RSI overlay</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <input type="radio" class="btn-check" name="chartView" id="combined" checked>
+                        <label class="btn btn-outline-secondary" for="combined" data-view="combined">
+                            <i class="fas fa-layer-group me-1"></i>All
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="chartView" id="macdOnly">
+                        <label class="btn btn-outline-secondary" for="macdOnly" data-view="macd">
+                            <i class="fas fa-wave-square me-1"></i>MACD
+                        </label>
+                        
+                        <input type="radio" class="btn-check" name="chartView" id="rsiOnly">
+                        <label class="btn btn-outline-secondary" for="rsiOnly" data-view="rsi">
+                            <i class="fas fa-chart-line me-1"></i>RSI
+                        </label>
+                    </div>
+                    <div class="vr"></div>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="exportChart()">
+                        <i class="fas fa-download me-1"></i>Export
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="position-relative" style="min-height: 450px;">
+                <canvas id="macdRsiChart" style="width: 100%; height: 450px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enterprise Signal Analysis -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card bg-dark border-secondary shadow-lg h-100">
+                <div class="card-header bg-transparent border-secondary py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="mb-1 fw-bold text-white">
+                                <i class="fas fa-chart-bar text-warning me-2"></i>Signal Analysis
+                            </h5>
+                            <p class="text-muted mb-0 small">Real-time technical indicator breakdown</p>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <input type="radio" class="btn-check" name="signalFilter" id="allSignals" checked>
+                            <label class="btn btn-outline-secondary" for="allSignals" onclick="showAllSignals()">
+                                All
+                            </label>
+                            
+                            <input type="radio" class="btn-check" name="signalFilter" id="buySignals">
+                            <label class="btn btn-outline-success" for="buySignals" onclick="showBuySignals()">
+                                Buy
+                            </label>
+                            
+                            <input type="radio" class="btn-check" name="signalFilter" id="sellSignals">
+                            <label class="btn btn-outline-danger" for="sellSignals" onclick="showSellSignals()">
+                                Sell
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="signalAnalysis" style="min-height: 300px;">
+                        <div class="d-flex align-items-center justify-content-center h-100 text-muted">
+                            <div class="text-center">
+                                <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                                <h6 class="text-muted">Select asset to analyze signals</h6>
+                                <p class="text-muted small mb-0">Choose a cryptocurrency to view detailed technical analysis</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card bg-dark border-secondary shadow-lg h-100">
+                <div class="card-header bg-transparent border-secondary py-3">
+                    <h5 class="mb-1 fw-bold text-white">
+                        <i class="fas fa-brain text-success me-2"></i>Recommendations
+                    </h5>
+                    <p class="text-muted mb-0 small">Institutional-grade insights</p>
+                </div>
+                <div class="card-body">
+                    <div id="tradingRecommendations" style="min-height: 300px;">
+                        <div class="d-flex align-items-center justify-content-center h-100 text-muted">
+                            <div class="text-center">
+                                <i class="fas fa-lightbulb fa-3x mb-3 opacity-25"></i>
+                                <h6 class="text-muted">Smart insights coming</h6>
+                                <p class="text-muted small mb-0">Based on technical analysis</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enterprise Signal History -->
+    <div class="card bg-dark border-secondary shadow-lg">
+        <div class="card-header bg-transparent border-secondary py-3">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="mb-1 fw-bold text-white">
+                        <i class="fas fa-history text-info me-2"></i>Signal History
+                    </h5>
+                    <p class="text-muted mb-0 small">Complete audit trail of all trading signals</p>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="dropdown">
+                        <button class="btn btn-outline-secondary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-filter me-1"></i>Filter
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-dark">
+                            <li><a class="dropdown-item" href="#">All Signals</a></li>
+                            <li><a class="dropdown-item" href="#">Buy Signals</a></li>
+                            <li><a class="dropdown-item" href="#">Sell Signals</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="#">Last 24h</a></li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-outline-secondary btn-sm" onclick="exportSignalHistory()">
+                        <i class="fas fa-download me-1"></i>Export
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0">
+                    <thead class="table-secondary">
+                        <tr>
+                            <th class="border-0 ps-3 py-3 text-muted fw-medium">Timestamp</th>
+                            <th class="border-0 py-3 text-muted fw-medium">Indicator</th>
+                            <th class="border-0 py-3 text-muted fw-medium">Signal</th>
+                            <th class="border-0 py-3 text-muted fw-medium">Price</th>
+                            <th class="border-0 py-3 text-muted fw-medium">RSI Value</th>
+                            <th class="border-0 py-3 text-muted fw-medium">MACD Value</th>
+                            <th class="border-0 py-3 text-muted fw-medium">Strength</th>
+                            <th class="border-0 pe-3 py-3 text-muted fw-medium">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="signalHistoryTable">
+                        <tr>
+                            <td colspan="8" class="text-center py-5">
+                                <div class="text-muted">
+                                    <i class="fas fa-database fa-2x mb-3 opacity-25"></i>
+                                    <div class="h6">No signal history available</div>
+                                    <p class="small mb-0">Start analysis to populate signal history</p>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let macdRsiChart = null;
+let currentView = 'combined';
+let signalData = null;
+let filteredSignals = [];
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadMACDRSIData('chainlink'); // Default to Chainlink
+    
+    // Initialize dropdown event listener
+    const coinSelect = document.getElementById('coinSearch');
+    if (coinSelect) {
+        coinSelect.addEventListener('change', function() {
+            loadMACDRSIData();
+        });
+    }
+    
+    // Initialize update button
+    const updateBtn = document.getElementById('updateBtn');
+    if (updateBtn) {
+        updateBtn.addEventListener('click', function() {
+            loadMACDRSIData();
+        });
+    }
+    
+    // View selector
+    document.querySelectorAll('[data-view]').forEach(button => {
+        button.addEventListener('click', function() {
+            document.querySelectorAll('[data-view]').forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            currentView = this.dataset.view;
+            updateChartView();
+        });
+    });
+});
+
+function loadSupportedCoins() {
+    fetch('/api/coins')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success !== false) {
+                const select = document.getElementById('coinSearch');
+                select.innerHTML = '<option value="">Select Cryptocurrency...</option>';
+                
+                data.forEach(coin => {
+                    const option = document.createElement('option');
+                    option.value = coin.id;
+                    option.textContent = `${coin.name} (${coin.symbol})`;
+                    select.appendChild(option);
+                });
+                
+                select.value = 'chainlink';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading coins:', error);
+            showErrorMessage('Failed to load supported cryptocurrencies');
+        });
+}
+
+function loadMACDRSIData(coinId) {
+    if (!coinId) {
+        const coinSearchEl = document.getElementById('coinSearch');
+        coinId = coinSearchEl ? coinSearchEl.value : null;
+    }
+    
+    if (!coinId) {
+        showWarningMessage('Please select a cryptocurrency');
+        return;
+    }
+    
+    const days = document.getElementById('timeframeSelect').value;
+    
+    showLoadingModal();
+    
+    fetch(`/api/data?coin_id=${coinId}&days=${days}&group=group1`)
+        .then(response => response.json())
+        .then(data => {
+            hideLoadingModal();
+            
+            if (data.success === false) {
+                throw new Error(data.error?.message || 'Failed to load data');
+            }
+            
+            signalData = data;
+            
+            updateSignalOverview(data);
+            updateMACDRSIChart(data);
+            updateSignalAnalysis(data);
+            updateTradingRecommendations(data);
+            updateSignalHistory(data);
+            
+            showSuccessMessage('MACD & RSI data updated successfully');
+        })
+        .catch(error => {
+            hideLoadingModal();
+            console.error('Error loading MACD/RSI data:', error);
+            showErrorMessage('Failed to load MACD/RSI data: ' + error.message);
+        });
+}
+
+function updateSignalOverview(data) {
+    const signals = data.trading_signals || [];
+    const indicators = data.technical_indicators || {};
+    
+    // Find RSI and MACD signals
+    const rsiSignal = signals.find(s => s.indicator === 'rsi');
+    const macdSignal = signals.find(s => s.indicator === 'macd');
+    
+    // Update RSI signal
+    if (rsiSignal) {
+        updateIndicatorSignal('rsi', rsiSignal);
+    } else {
+        resetIndicatorSignal('rsi');
+    }
+    
+    // Update MACD signal
+    if (macdSignal) {
+        updateIndicatorSignal('macd', macdSignal);
+    } else {
+        resetIndicatorSignal('macd');
+    }
+    
+    // Update combined signal
+    updateCombinedSignal(rsiSignal, macdSignal);
+    
+    // Update signal counts
+    updateSignalCounts(signals);
+}
+
+function updateIndicatorSignal(type, signal) {
+    const signalElement = document.getElementById(`${type}CurrentSignal`);
+    const valueElement = document.getElementById(`${type}CurrentValue`);
+    
+    const signalColors = {
+        'buy': 'text-success',
+        'sell': 'text-danger',
+        'hold': 'text-secondary'
+    };
+    
+    signalElement.textContent = signal.signal_type.toUpperCase();
+    signalElement.className = `mb-0 ${signalColors[signal.signal_type] || 'text-secondary'}`;
+    
+    if (type === 'rsi') {
+        valueElement.textContent = `Value: ${signal.value.toFixed(1)}`;
+    } else if (type === 'macd') {
+        valueElement.textContent = `Histogram: ${signal.value.toFixed(4)}`;
+    }
+}
+
+function resetIndicatorSignal(type) {
+    const signalElement = document.getElementById(`${type}CurrentSignal`);
+    const valueElement = document.getElementById(`${type}CurrentValue`);
+    
+    signalElement.textContent = '--';
+    signalElement.className = 'mb-0 text-muted';
+    valueElement.textContent = type === 'rsi' ? 'Value: --' : 'Histogram: --';
+}
+
+function updateCombinedSignal(rsiSignal, macdSignal) {
+    const combinedElement = document.getElementById('combinedSignal');
+    const confidenceElement = document.getElementById('combinedConfidence');
+    
+    if (!rsiSignal || !macdSignal) {
+        combinedElement.textContent = '--';
+        combinedElement.className = 'mb-0 text-muted';
+        confidenceElement.textContent = 'Confidence: --%';
+        return;
+    }
+    
+    // Simple combined signal logic
+    let combinedSignalType = 'hold';
+    let confidence = 0;
+    
+    if (rsiSignal.signal_type === macdSignal.signal_type && rsiSignal.signal_type !== 'hold') {
+        // Both indicators agree
+        combinedSignalType = rsiSignal.signal_type;
+        confidence = Math.min(100, (rsiSignal.strength + macdSignal.strength) * 50);
+    } else if (rsiSignal.signal_type !== 'hold' && macdSignal.signal_type === 'hold') {
+        combinedSignalType = rsiSignal.signal_type;
+        confidence = rsiSignal.strength * 60;
+    } else if (macdSignal.signal_type !== 'hold' && rsiSignal.signal_type === 'hold') {
+        combinedSignalType = macdSignal.signal_type;
+        confidence = macdSignal.strength * 60;
+    } else {
+        // Conflicting signals
+        confidence = 25;
+    }
+    
+    const signalColors = {
+        'buy': 'text-success',
+        'sell': 'text-danger',
+        'hold': 'text-secondary'
+    };
+    
+    combinedElement.textContent = combinedSignalType.toUpperCase();
+    combinedElement.className = `mb-0 ${signalColors[combinedSignalType]}`;
+    confidenceElement.textContent = `Confidence: ${confidence.toFixed(0)}%`;
+}
+
+function updateSignalCounts(signals) {
+    const totalCount = signals.length;
+    
+    const signalCountEl = document.getElementById('signalCount');
+    if (!signalCountEl) {
+        console.warn('signalCount element not found');
+        return;
+    }
+    
+    signalCountEl.textContent = totalCount.toString();
+}
+
+function updateMACDRSIChart(data) {
+    const chartElement = document.getElementById('macdRsiChart');
+    
+    if (!chartElement) {
+        console.warn('macdRsiChart element not found');
+        return;
+    }
+    
+    try {
+        const ctx = chartElement.getContext('2d');
+        
+        if (macdRsiChart) {
+            macdRsiChart.destroy();
+        }
+        
+        const historicalData = data.historical_data || [];
+        const indicators = data.technical_indicators || {};
+        
+        if (historicalData.length === 0) {
+            return;
+        }
+        
+        macdRsiChart = createMACDRSIChart(ctx, historicalData, indicators);
+    } catch (error) {
+        console.error('Error updating MACD RSI chart:', error);
+    }
+}
+
+function updateChartView() {
+    if (macdRsiChart && macdRsiChart.data) {
+        const datasets = macdRsiChart.data.datasets;
+        
+        datasets.forEach(dataset => {
+            const label = dataset.label.toLowerCase();
+            
+            if (currentView === 'combined') {
+                dataset.hidden = false;
+            } else if (currentView === 'macd') {
+                dataset.hidden = !label.includes('macd') && !label.includes('price');
+            } else if (currentView === 'rsi') {
+                dataset.hidden = !label.includes('rsi') && !label.includes('price');
+            }
+        });
+        
+        macdRsiChart.update();
+    }
+}
+
+function updateSignalAnalysis(data) {
+    filteredSignals = data.trading_signals || [];
+    renderSignalAnalysis();
+}
+
+function showAllSignals() {
+    document.querySelectorAll('.btn-group button').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    filteredSignals = signalData?.trading_signals || [];
+    renderSignalAnalysis();
+}
+
+function showBuySignals() {
+    document.querySelectorAll('.btn-group button').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    filteredSignals = (signalData?.trading_signals || []).filter(s => s.signal_type === 'buy');
+    renderSignalAnalysis();
+}
+
+function showSellSignals() {
+    document.querySelectorAll('.btn-group button').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    
+    filteredSignals = (signalData?.trading_signals || []).filter(s => s.signal_type === 'sell');
+    renderSignalAnalysis();
+}
+
+function renderSignalAnalysis() {
+    const container = document.getElementById('signalAnalysis');
+    
+    if (filteredSignals.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                <p>No signals match the current filter</p>
+            </div>
+        `;
+        return;
+    }
+    
+    // Focus on MACD and RSI signals
+    const relevantSignals = filteredSignals.filter(s => 
+        s.indicator === 'rsi' || s.indicator === 'macd'
+    );
+    
+    if (relevantSignals.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-chart-line fa-3x mb-3 opacity-25"></i>
+                <p>No MACD or RSI signals available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = relevantSignals.map(signal => {
+        const signalColors = {
+            'buy': 'success',
+            'sell': 'danger',
+            'hold': 'secondary'
+        };
+        
+        const color = signalColors[signal.signal_type] || 'secondary';
+        const strengthPercent = (signal.strength * 100).toFixed(0);
+        const time = new Date(signal.timestamp).toLocaleString();
+        
+        return `
+            <div class="card bg-secondary border-0 mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h6 class="card-title text-${color}">
+                                ${signal.indicator.toUpperCase()} Signal
+                                <span class="badge bg-${color} ms-2">${signal.signal_type.toUpperCase()}</span>
+                            </h6>
+                            <p class="card-text">${signal.description}</p>
+                        </div>
+                        <div class="text-end">
+                            <div class="text-${color} fw-bold">${strengthPercent}%</div>
+                            <small class="text-muted">Strength</small>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-6">
+                            <small class="text-muted">Value:</small>
+                            <div class="fw-bold">${signal.value.toFixed(4)}</div>
+                        </div>
+                        <div class="col-6">
+                            <small class="text-muted">Time:</small>
+                            <div class="fw-bold">${time}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function updateTradingRecommendations(data) {
+    const container = document.getElementById('tradingRecommendations');
+    const signals = data.trading_signals || [];
+    
+    const recommendations = generateTradingRecommendations(signals);
+    
+    if (recommendations.length === 0) {
+        container.innerHTML = `
+            <div class="text-center text-muted py-4">
+                <i class="fas fa-brain fa-2x mb-3 opacity-25"></i>
+                <p>No recommendations available</p>
+            </div>
+        `;
+        return;
+    }
+    
+    container.innerHTML = recommendations.map(rec => `
+        <div class="alert alert-${rec.type} alert-dismissible fade show" role="alert">
+            <i class="fas fa-${rec.icon} me-2"></i>
+            <strong>${rec.title}</strong><br>
+            <small>${rec.message}</small>
+        </div>
+    `).join('');
+}
+
+function generateTradingRecommendations(signals) {
+    const recommendations = [];
+    
+    const rsiSignal = signals.find(s => s.indicator === 'rsi');
+    const macdSignal = signals.find(s => s.indicator === 'macd');
+    
+    // RSI recommendations
+    if (rsiSignal) {
+        if (rsiSignal.value <= 30 && rsiSignal.signal_type === 'buy') {
+            recommendations.push({
+                type: 'success',
+                icon: 'arrow-up',
+                title: 'RSI Oversold',
+                message: 'RSI indicates oversold conditions. Consider buying opportunities with proper risk management.'
+            });
+        } else if (rsiSignal.value >= 70 && rsiSignal.signal_type === 'sell') {
+            recommendations.push({
+                type: 'warning',
+                icon: 'arrow-down',
+                title: 'RSI Overbought',
+                message: 'RSI indicates overbought conditions. Consider taking profits or reducing position size.'
+            });
+        }
+    }
+    
+    // MACD recommendations
+    if (macdSignal) {
+        if (macdSignal.signal_type === 'buy') {
+            recommendations.push({
+                type: 'info',
+                icon: 'chart-line',
+                title: 'MACD Bullish Crossover',
+                message: 'MACD shows bullish momentum. Consider entering long positions with confirmation from other indicators.'
+            });
+        } else if (macdSignal.signal_type === 'sell') {
+            recommendations.push({
+                type: 'warning',
+                icon: 'chart-line',
+                title: 'MACD Bearish Crossover',
+                message: 'MACD shows bearish momentum. Consider reducing exposure or preparing for potential downside.'
+            });
+        }
+    }
+    
+    // Combined analysis
+    if (rsiSignal && macdSignal) {
+        if (rsiSignal.signal_type === macdSignal.signal_type && rsiSignal.signal_type !== 'hold') {
+            recommendations.push({
+                type: rsiSignal.signal_type === 'buy' ? 'success' : 'danger',
+                icon: 'bullseye',
+                title: 'Confluence Signal',
+                message: `Both RSI and MACD agree on a ${rsiSignal.signal_type.toUpperCase()} signal. Strong confluence detected.`
+            });
+        }
+    }
+    
+    return recommendations.slice(0, 3);
+}
+
+function updateSignalHistory(data) {
+    const tbody = document.getElementById('signalHistoryTable');
+    const signals = data.trading_signals || [];
+    const indicators = data.technical_indicators || {};
+    
+    // Get RSI and MACD data for context
+    const rsiData = indicators.rsi || [];
+    const macdData = indicators.macd_line || [];
+    
+    if (signals.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="8" class="text-center text-muted py-4">
+                    <i class="fas fa-clock fa-2x mb-2 opacity-25"></i><br>
+                    No signal history available
+                </td>
+            </tr>
+        `;
+        return;
+    }
+    
+    // Show only MACD and RSI signals
+    const relevantSignals = signals.filter(s => s.indicator === 'rsi' || s.indicator === 'macd');
+    
+    tbody.innerHTML = relevantSignals.map(signal => {
+        const signalColors = {
+            'buy': 'success',
+            'sell': 'danger',
+            'hold': 'secondary'
+        };
+        
+        const color = signalColors[signal.signal_type] || 'secondary';
+        const strengthPercent = (signal.strength * 100).toFixed(0);
+        const time = new Date(signal.timestamp).toLocaleString();
+        
+        // Try to get corresponding price
+        const historicalData = data.historical_data || [];
+        const signalDate = new Date(signal.timestamp);
+        const priceData = historicalData.find(d => {
+            const dataDate = new Date(d.timestamp);
+            return Math.abs(dataDate - signalDate) < 24 * 60 * 60 * 1000; // Within 1 day
+        });
+        
+        const price = priceData ? `$${priceData.close.toFixed(2)}` : 'N/A';
+        
+        return `
+            <tr>
+                <td>${time}</td>
+                <td><span class="badge bg-info">${signal.indicator.toUpperCase()}</span></td>
+                <td><span class="badge bg-${color}">${signal.signal_type.toUpperCase()}</span></td>
+                <td>${price}</td>
+                <td>${signal.indicator === 'rsi' ? signal.value.toFixed(1) : 'N/A'}</td>
+                <td>${signal.indicator === 'macd' ? signal.value.toFixed(4) : 'N/A'}</td>
+                <td>
+                    <div class="progress" style="height: 20px;">
+                        <div class="progress-bar bg-${color}" style="width: ${strengthPercent}%">
+                            ${strengthPercent}%
+                        </div>
+                    </div>
+                </td>
+                <td><span class="badge bg-secondary">Active</span></td>
+            </tr>
+        `;
+    }).join('');
+}
+
+// Event listeners handled in DOMContentLoaded
+</script>
+{% endblock %}
